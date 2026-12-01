@@ -1385,6 +1385,54 @@
   html[data-theme="dark"] .mark-btn { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .14); color: var(--muted); }
   html[data-theme="dark"] #btnStar.on { color: #fcd34d; border-color: rgba(245, 158, 11, .4); background: rgba(245, 158, 11, .16); }
   html[data-theme="dark"] #btnSlash.on { color: #fca5a5; border-color: rgba(248, 113, 113, .45); background: rgba(220, 38, 38, .2); }
+
+  .records-card { max-width: 680px; }
+  .records-section { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .records-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .records-status { color: var(--muted); font-size: 12px; }
+  .records-summary {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(241, 245, 249, .72);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.75;
+    white-space: pre-wrap;
+  }
+  .conflict-choice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    margin-top: 10px;
+    color: var(--text);
+    font-size: 13px;
+  }
+  .conflict-choice label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+  .conflict-choice[hidden], .conflict-list[hidden], .records-summary[hidden] { display: none; }
+  .conflict-list {
+    margin-top: 8px;
+    max-height: 190px;
+    overflow-y: auto;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 4px 10px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .conflict-row { padding: 6px 0; border-bottom: 1px dashed var(--line); line-height: 1.55; }
+  .conflict-row:last-child { border-bottom: 0; }
+  .conflict-row b { color: var(--text); font-weight: 600; }
+  .records-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .records-actions .primary { flex: 1 1 200px; min-height: 42px; }
+  html[data-theme="green"] .records-summary { background: rgba(255, 255, 255, .65); border-color: rgba(47, 84, 56, .16); }
+  html[data-theme="green"] .conflict-list { border-color: rgba(47, 84, 56, .16); }
+  html[data-theme="green"] .conflict-row { border-bottom-color: rgba(47, 84, 56, .14); }
+  html[data-theme="dark"] .records-summary { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .12); }
+  html[data-theme="dark"] .conflict-list { border-color: rgba(255, 255, 255, .12); }
+  html[data-theme="dark"] .conflict-row { border-bottom-color: rgba(255, 255, 255, .1); }
 </style>
 </head>
 <body>
@@ -1429,6 +1477,7 @@
       <button type="button" id="btnMemorize" class="memorize-toggle" aria-pressed="false">背题模式</button>
     </div>
     <div class="actions">
+      <button type="button" id="btnRecords" class="ghost">记录</button>
       <button type="button" id="btnAiSettings" class="ghost">AI 设置</button>
       <button type="button" id="btnRestart" class="ghost">重新开始</button>
     </div>
@@ -1475,7 +1524,7 @@
 
   <footer class="foot">
     <span>快捷键：A–E / 1–5 选择答案，← → 切换题目</span>
-    <span>答题记录与 API Key 仅保存在本浏览器</span>
+    <span>答题记录可导出备份；API Key 仅保存在本浏览器</span>
   </footer>
 </div>
 
@@ -1505,6 +1554,40 @@
       <button type="button" class="ghost" id="aiCancel">关闭</button>
     </div>
     <div class="modal-status" id="aiModalStatus"></div>
+  </div>
+</div>
+
+<div class="modal" id="recordsModal" hidden>
+  <div class="modal-card glass records-card" role="dialog" aria-modal="true" aria-labelledby="recordsTitle">
+    <div class="modal-head">
+      <h2 id="recordsTitle">做题记录</h2>
+      <button type="button" class="modal-close" id="recordsClose" aria-label="关闭">&times;</button>
+    </div>
+    <p class="modal-note">导出覆盖所有题库、所有题目。导入时按题目合并：新记录直接加入；答案冲突时可选择本地或导入为准；收藏、斩题、错题取并集。不包含 API Key。</p>
+    <div class="records-section">
+      <div class="records-row">
+        <button type="button" class="primary" id="exportRecords">导出全部记录</button>
+        <span class="records-status" id="exportRecordsStatus"></span>
+      </div>
+    </div>
+    <div class="records-section">
+      <label class="field">
+        <span>导入记录文件（JSON）</span>
+        <input type="file" id="importRecordsFile" accept=".json,application/json">
+      </label>
+      <div class="records-summary" id="importRecordsSummary" hidden></div>
+      <div class="conflict-choice" id="conflictChoice" hidden>
+        <span>答案冲突时：</span>
+        <label><input type="radio" name="conflictPolicy" value="local" checked> 以本地为准</label>
+        <label><input type="radio" name="conflictPolicy" value="import"> 以导入为准</label>
+      </div>
+      <div class="conflict-list" id="conflictList" hidden></div>
+      <div class="records-actions">
+        <button type="button" class="primary" id="importRecords" disabled>导入并合并</button>
+        <button type="button" class="ghost" id="recordsClose2">关闭</button>
+      </div>
+      <div class="modal-status" id="importRecordsStatus"></div>
+    </div>
   </div>
 </div>
 
@@ -1629,6 +1712,18 @@ window.QUESTION_BANKS = [{"id":"pharmacology","name":"药理学","count":1423,"c
     btnRestart: document.getElementById('btnRestart'),
     btnMemorize: document.getElementById('btnMemorize'),
     btnAiSettings: document.getElementById('btnAiSettings'),
+    btnRecords: document.getElementById('btnRecords'),
+    recordsModal: document.getElementById('recordsModal'),
+    recordsClose: document.getElementById('recordsClose'),
+    recordsClose2: document.getElementById('recordsClose2'),
+    exportRecords: document.getElementById('exportRecords'),
+    exportRecordsStatus: document.getElementById('exportRecordsStatus'),
+    importRecordsFile: document.getElementById('importRecordsFile'),
+    importRecordsSummary: document.getElementById('importRecordsSummary'),
+    conflictChoice: document.getElementById('conflictChoice'),
+    conflictList: document.getElementById('conflictList'),
+    importRecords: document.getElementById('importRecords'),
+    importRecordsStatus: document.getElementById('importRecordsStatus'),
     aiModal: document.getElementById('aiModal'),
     aiKeyInput: document.getElementById('aiKeyInput'),
     aiModelInput: document.getElementById('aiModelInput'),
@@ -1867,6 +1962,7 @@ window.QUESTION_BANKS = [{"id":"pharmacology","name":"药理学","count":1423,"c
 
   function openAiSettings(message) {
     clearAutoNext();
+    if (!els.recordsModal.hidden) closeRecords();
     els.aiKeyInput.value = aiSettings.key || '';
     els.aiModelInput.value = aiSettings.model || 'deepseek-flash';
     els.aiBaseInput.value = aiSettings.baseUrl || 'https://api.deepseek.com';
@@ -2124,6 +2220,507 @@ window.QUESTION_BANKS = [{"id":"pharmacology","name":"药理学","count":1423,"c
 
   function isSlashed(bankId, qid) {
     return marksFor(bankId).slashed.indexOf(qid) !== -1;
+  }
+
+  /* ===== 做题记录导入 / 导出 ===== */
+  var importPlan = null;
+
+  function recordNormText(value) {
+    return String(value == null ? '' : value)
+      .replace(/\s+/g, '')
+      .replace(/[（）()\[\]【】{}《》,，。.；;：:、·\-—_!?！？"'“”‘’]/g, '')
+      .toLowerCase();
+  }
+
+  function recordFingerprint(q) {
+    var options = q.options.slice().sort(function (a, b) {
+      return a.key < b.key ? -1 : (a.key > b.key ? 1 : 0);
+    }).map(function (option) {
+      return option.key + ':' + recordNormText(option.text);
+    }).join('|');
+    var base = recordNormText(q.question) + '|' + options;
+    var h1 = 5381;
+    var h2 = 52711;
+    for (var i = 0; i < base.length; i++) {
+      var code = base.charCodeAt(i);
+      h1 = ((h1 * 33) ^ code) >>> 0;
+      h2 = ((h2 * 31) + code) >>> 0;
+    }
+    return h1.toString(36) + '-' + h2.toString(36) + '-' + base.length.toString(36);
+  }
+
+  function recordIsCorrect(q, selected) {
+    var expected = q.answerKeys.slice().sort().join('');
+    var actual = selected.slice().sort().join('');
+    return !!expected && expected === actual;
+  }
+
+  function localSelected(bankId, qid) {
+    var session = state.sessions[bankId];
+    var answer = session && session.answers ? session.answers[qid] : undefined;
+    if (answer == null || answer === '') return [];
+    if (Array.isArray(answer)) return answer.map(String);
+    return [String(answer)];
+  }
+
+  function localQuestionRecord(bankId, q) {
+    var selected = localSelected(bankId, q.id);
+    var m = marksFor(bankId);
+    return {
+      selected: selected,
+      wrong: (wrongs[bankId] || []).indexOf(q.id) !== -1,
+      starred: m.starred.indexOf(q.id) !== -1,
+      slashed: m.slashed.indexOf(q.id) !== -1
+    };
+  }
+
+  function buildRecordExport() {
+    var payload = {
+      format: 'med-quiz-records',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      app: 'med',
+      stats: { banks: BANKS.length, questions: 0, recorded: 0 },
+      banks: {}
+    };
+    BANKS.forEach(function (bank) {
+      var m = marksFor(bank.id);
+      var wrongSet = {};
+      (wrongs[bank.id] || []).forEach(function (qid) { wrongSet[qid] = true; });
+      var starSet = {};
+      m.starred.forEach(function (qid) { starSet[qid] = true; });
+      var slashSet = {};
+      m.slashed.forEach(function (qid) { slashSet[qid] = true; });
+      var questions = {};
+      bank.questions.forEach(function (q) {
+        var selected = localSelected(bank.id, q.id);
+        var wrong = !!wrongSet[q.id];
+        var starred = !!starSet[q.id];
+        var slashed = !!slashSet[q.id];
+        if (selected.length || wrong || starred || slashed) payload.stats.recorded++;
+        questions[q.id] = {
+          selected: selected,
+          correct: recordIsCorrect(q, selected),
+          wrong: wrong,
+          starred: starred,
+          slashed: slashed,
+          fp: recordFingerprint(q)
+        };
+        payload.stats.questions++;
+      });
+      payload.banks[bank.id] = {
+        name: bank.name,
+        count: bank.questions.length,
+        questions: questions
+      };
+    });
+    return payload;
+  }
+
+  function recordPad2(n) {
+    return (n < 10 ? '0' : '') + n;
+  }
+
+  function exportRecordsToFile() {
+    try {
+      var payload = buildRecordExport();
+      var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var now = new Date();
+      var stamp = now.getFullYear() +
+        recordPad2(now.getMonth() + 1) +
+        recordPad2(now.getDate()) + '-' +
+        recordPad2(now.getHours()) +
+        recordPad2(now.getMinutes());
+      var link = document.createElement('a');
+      link.href = url;
+      link.download = '做题记录-' + stamp + '.json';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+      els.exportRecordsStatus.textContent = '已导出 ' + payload.stats.banks + ' 个题库、' +
+        payload.stats.questions + ' 道题（有记录 ' + payload.stats.recorded + ' 道）';
+    } catch (err) {
+      els.exportRecordsStatus.textContent = '导出失败：' + (err && err.message ? err.message : err);
+    }
+  }
+
+  function readImportFile(file) {
+    if (!file) return Promise.reject(new Error('未选择文件'));
+    if (file.size > 20 * 1024 * 1024) {
+      return Promise.reject(new Error('文件过大（上限 20MB）'));
+    }
+    if (typeof file.text === 'function') {
+      return file.text().then(function (text) { return String(text || ''); });
+    }
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () { resolve(String(reader.result || '')); };
+      reader.onerror = function () { reject(reader.error || new Error('读取文件失败')); };
+      reader.readAsText(file, 'utf-8');
+    });
+  }
+
+  function parseRecordFile(text) {
+    var data;
+    try {
+      data = JSON.parse(text);
+    } catch (e) {
+      throw new Error('JSON 格式错误');
+    }
+    if (!data || data.format !== 'med-quiz-records') {
+      throw new Error('不是本应用导出的做题记录文件');
+    }
+    if (Number(data.version) !== 1) {
+      throw new Error('记录格式版本不支持：' + data.version);
+    }
+    if (!data.banks || typeof data.banks !== 'object' || Array.isArray(data.banks)) {
+      throw new Error('文件缺少题库数据');
+    }
+    return data;
+  }
+
+  function normalizeRecordSelected(record) {
+    var raw = record && record.selected;
+    if (typeof raw === 'string') {
+      raw = [raw];
+    } else if (!Array.isArray(raw)) {
+      raw = record && record.answer != null ? [record.answer] : [];
+    }
+    var keys = [];
+    raw.forEach(function (value) {
+      var text = String(value == null ? '' : value).toUpperCase().replace(/[^A-Z]/g, '');
+      for (var i = 0; i < text.length; i++) {
+        var key = text.charAt(i);
+        if (keys.indexOf(key) === -1) keys.push(key);
+      }
+    });
+    return keys.sort();
+  }
+
+  function sameSelected(a, b) {
+    return a.slice().sort().join('') === b.slice().sort().join('');
+  }
+
+  function findQuestionInBank(bank, qid) {
+    for (var i = 0; i < bank.questions.length; i++) {
+      if (bank.questions[i].id === qid) return bank.questions[i];
+    }
+    return null;
+  }
+
+  function buildFingerprintIndex() {
+    var index = {};
+    BANKS.forEach(function (bank) {
+      bank.questions.forEach(function (q) {
+        var fp = recordFingerprint(q);
+        if (!index[fp]) index[fp] = [];
+        index[fp].push({ bank: bank, q: q });
+      });
+    });
+    return index;
+  }
+
+  function resolveImportTarget(bankId, qid, record, bankMap, fpCache) {
+    var bank = bankMap[bankId];
+    if (bank) {
+      var found = findQuestionInBank(bank, qid);
+      if (found) return { bank: bank, q: found };
+    }
+    if (!record || !record.fp) return null;
+    if (!fpCache.index) fpCache.index = buildFingerprintIndex();
+    var matches = fpCache.index[record.fp] || [];
+    var sameBank = [];
+    matches.forEach(function (item) {
+      if (item.bank.id === bankId) sameBank.push(item);
+    });
+    if (sameBank.length === 1) return sameBank[0];
+    if (matches.length === 1) return matches[0];
+    return null;
+  }
+
+  function buildImportPlan(data) {
+    var bankMap = {};
+    BANKS.forEach(function (bank) { bankMap[bank.id] = bank; });
+    var fpCache = { index: null };
+    var plan = {
+      records: 0,
+      empty: 0,
+      matched: 0,
+      skipped: 0,
+      invalid: 0,
+      duplicate: 0,
+      unsupported: 0,
+      newAnswers: 0,
+      newStars: 0,
+      newSlashes: 0,
+      newWrongs: 0,
+      answers: [],
+      stars: [],
+      slashes: [],
+      wrongs: [],
+      conflicts: [],
+      importedBanks: 0
+    };
+    var seen = {};
+    Object.keys(data.banks).forEach(function (bankId) {
+      var importedBank = data.banks[bankId];
+      if (!importedBank || typeof importedBank !== 'object' ||
+          !importedBank.questions || typeof importedBank.questions !== 'object') {
+        return;
+      }
+      plan.importedBanks++;
+      Object.keys(importedBank.questions).forEach(function (qid) {
+        var record = importedBank.questions[qid];
+        if (!record || typeof record !== 'object') {
+          plan.skipped++;
+          return;
+        }
+        plan.records++;
+        var selected = normalizeRecordSelected(record);
+        var hasState = selected.length || !!record.wrong || !!record.starred || !!record.slashed;
+        if (!hasState) {
+          plan.empty++;
+          return;
+        }
+        var target = resolveImportTarget(bankId, qid, record, bankMap, fpCache);
+        if (!target) {
+          plan.skipped++;
+          return;
+        }
+        var targetKey = target.bank.id + '|' + target.q.id;
+        if (seen[targetKey]) {
+          plan.duplicate++;
+          plan.skipped++;
+          return;
+        }
+        seen[targetKey] = true;
+        plan.matched++;
+
+        var allowed = {};
+        target.q.options.forEach(function (option) { allowed[option.key] = true; });
+        var filtered = [];
+        selected.forEach(function (key) {
+          if (allowed[key]) filtered.push(key);
+          else plan.invalid++;
+        });
+        selected = filtered;
+
+        var local = localQuestionRecord(target.bank.id, target.q);
+        if (selected.length === 1) {
+          if (!local.selected.length) {
+            plan.newAnswers++;
+            plan.answers.push({
+              bankId: target.bank.id,
+              qid: target.q.id,
+              q: target.q,
+              selected: selected,
+              localSelected: [],
+              conflict: false
+            });
+          } else if (!sameSelected(selected, local.selected)) {
+            plan.answers.push({
+              bankId: target.bank.id,
+              qid: target.q.id,
+              q: target.q,
+              selected: selected,
+              localSelected: local.selected,
+              conflict: true
+            });
+            plan.conflicts.push({
+              bankId: target.bank.id,
+              qid: target.q.id,
+              q: target.q,
+              localSelected: local.selected,
+              importedSelected: selected
+            });
+          }
+        } else if (selected.length > 1) {
+          plan.unsupported++;
+        }
+
+        if (record.wrong && !local.wrong) {
+          plan.newWrongs++;
+          plan.wrongs.push({ bankId: target.bank.id, qid: target.q.id });
+        }
+        if (record.starred && !local.starred) {
+          plan.newStars++;
+          plan.stars.push({ bankId: target.bank.id, qid: target.q.id });
+        }
+        if (record.slashed && !local.slashed) {
+          plan.newSlashes++;
+          plan.slashes.push({ bankId: target.bank.id, qid: target.q.id });
+        }
+      });
+    });
+    return plan;
+  }
+
+  function formatRecordTime(value) {
+    if (!value) return '';
+    var date = new Date(value);
+    if (isNaN(date.getTime())) return String(value);
+    return date.toLocaleString('zh-CN', { hour12: false });
+  }
+
+  function renderImportPlan(plan, fileName, data) {
+    var lines = [];
+    lines.push('文件：' + fileName);
+    if (data.exportedAt) lines.push('导出时间：' + formatRecordTime(data.exportedAt));
+    lines.push('文件题目记录：' + plan.records + ' 条（空记录 ' + plan.empty + ' 条）');
+    lines.push('匹配题目：' + plan.matched + ' 条；新增答案：' + plan.newAnswers +
+      '；答案冲突：' + plan.conflicts.length);
+    lines.push('新增收藏：' + plan.newStars + '；新增斩题：' + plan.newSlashes +
+      '；新增错题：' + plan.newWrongs);
+    if (plan.skipped) lines.push('跳过：' + plan.skipped + ' 条（题库中无对应题目或内容指纹不唯一）');
+    if (plan.duplicate) lines.push('重复记录：' + plan.duplicate + ' 条');
+    if (plan.invalid) lines.push('无效选项：' + plan.invalid + ' 个，已忽略');
+    if (plan.unsupported) lines.push('多选题记录：' + plan.unsupported + ' 条，当前版本仅支持单选，未导入答案');
+    els.importRecordsSummary.textContent = lines.join('\n');
+    els.importRecordsSummary.hidden = false;
+
+    var hasConflicts = plan.conflicts.length > 0;
+    els.conflictChoice.hidden = !hasConflicts;
+    els.conflictList.hidden = !hasConflicts;
+    els.conflictList.innerHTML = '';
+    if (hasConflicts) {
+      plan.conflicts.slice(0, 50).forEach(function (item) {
+        var row = document.createElement('div');
+        row.className = 'conflict-row';
+        var title = document.createElement('b');
+        var bank = getBank(item.bankId);
+        var text = item.q.question || '';
+        if (text.length > 56) text = text.slice(0, 56) + '…';
+        title.textContent = (bank ? bank.name : item.bankId) + ' · ' + text;
+        var detail = document.createElement('div');
+        detail.textContent = '本地：' + item.localSelected.join('') +
+          '　导入：' + item.importedSelected.join('');
+        row.appendChild(title);
+        row.appendChild(detail);
+        els.conflictList.appendChild(row);
+      });
+      if (plan.conflicts.length > 50) {
+        var more = document.createElement('div');
+        more.className = 'conflict-row';
+        more.textContent = '仅显示前 50 条冲突，合并时会按所选策略处理全部 ' +
+          plan.conflicts.length + ' 条。';
+        els.conflictList.appendChild(more);
+      }
+    }
+
+    var changes = plan.newAnswers + plan.conflicts.length + plan.newStars +
+      plan.newSlashes + plan.newWrongs;
+    els.importRecords.disabled = changes === 0;
+    els.importRecordsStatus.textContent = changes === 0 ? '没有需要合并的新记录。' : '';
+  }
+
+  function applyImportPlan(plan, policy) {
+    var applied = {
+      answers: 0,
+      conflictsApplied: 0,
+      conflictsKept: 0,
+      stars: 0,
+      slashes: 0,
+      wrongs: 0
+    };
+    var affected = {};
+    plan.answers.forEach(function (item) {
+      if (item.conflict) {
+        if (policy === 'local') {
+          applied.conflictsKept++;
+          return;
+        }
+        applied.conflictsApplied++;
+      } else {
+        applied.answers++;
+      }
+      var main = getMainSession(item.bankId);
+      if (!main.answers) main.answers = {};
+      main.answers[item.qid] = item.selected[0];
+      affected[item.bankId] = true;
+    });
+    plan.stars.forEach(function (item) {
+      var m = marksFor(item.bankId);
+      if (m.starred.indexOf(item.qid) === -1) m.starred.push(item.qid);
+      applied.stars++;
+      affected[item.bankId] = true;
+    });
+    plan.slashes.forEach(function (item) {
+      var m = marksFor(item.bankId);
+      if (m.slashed.indexOf(item.qid) === -1) m.slashed.push(item.qid);
+      applied.slashes++;
+      affected[item.bankId] = true;
+    });
+    plan.wrongs.forEach(function (item) {
+      if (!Array.isArray(wrongs[item.bankId])) wrongs[item.bankId] = [];
+      if (wrongs[item.bankId].indexOf(item.qid) === -1) wrongs[item.bankId].push(item.qid);
+      applied.wrongs++;
+      affected[item.bankId] = true;
+    });
+    Object.keys(affected).forEach(function (bankId) {
+      var s = state.sessions[bankId];
+      if (s && s.mode !== 'wrong') {
+        var next = createSession(bankId, s.mode === 'random' ? 'random' : 'seq', s.chapter, s.answers);
+        next.index = Math.min(s.index, Math.max(next.order.length - 1, 0));
+        state.sessions[bankId] = next;
+      }
+      delete state.wrongSessions[bankId];
+      delete state.starSessions[bankId];
+      delete state.slashSessions[bankId];
+    });
+    save();
+    render();
+    return applied;
+  }
+
+  function handleImportFile(file) {
+    importPlan = null;
+    els.importRecords.disabled = true;
+    els.importRecordsSummary.hidden = true;
+    els.importRecordsSummary.textContent = '';
+    els.conflictChoice.hidden = true;
+    els.conflictList.hidden = true;
+    els.conflictList.innerHTML = '';
+    els.importRecordsStatus.textContent = '';
+    if (!file) return;
+    els.importRecordsStatus.textContent = '正在读取文件…';
+    readImportFile(file).then(function (text) {
+      var data = parseRecordFile(text);
+      els.importRecordsStatus.textContent = '正在匹配题目…';
+      return new Promise(function (resolve) {
+        setTimeout(function () { resolve(buildImportPlan(data)); }, 30);
+      }).then(function (plan) {
+        importPlan = plan;
+        renderImportPlan(plan, file.name, data);
+        els.importRecordsStatus.textContent = '';
+      });
+    }).catch(function (err) {
+      els.importRecordsStatus.textContent = '导入失败：' + (err && err.message ? err.message : err);
+    });
+  }
+
+  function openRecords() {
+    clearAutoNext();
+    if (!els.aiModal.hidden) closeAiSettings();
+    importPlan = null;
+    els.exportRecordsStatus.textContent = '';
+    els.importRecordsStatus.textContent = '';
+    els.importRecordsSummary.hidden = true;
+    els.importRecordsSummary.textContent = '';
+    els.conflictChoice.hidden = true;
+    els.conflictList.hidden = true;
+    els.conflictList.innerHTML = '';
+    els.importRecordsFile.value = '';
+    els.importRecords.disabled = true;
+    var localPolicy = document.querySelector('input[name="conflictPolicy"][value="local"]');
+    if (localPolicy) localPolicy.checked = true;
+    els.recordsModal.hidden = false;
+    setTimeout(function () { els.exportRecords.focus(); }, 30);
+  }
+
+  function closeRecords() {
+    els.recordsModal.hidden = true;
   }
 
   function storeSession(bankId, session) {
@@ -2801,6 +3398,37 @@ window.QUESTION_BANKS = [{"id":"pharmacology","name":"药理学","count":1423,"c
   els.btnRestart.addEventListener('click', restart);
   document.getElementById('doneRestart').addEventListener('click', restart);
 
+  els.btnRecords.addEventListener('click', openRecords);
+  els.recordsClose.addEventListener('click', closeRecords);
+  els.recordsClose2.addEventListener('click', closeRecords);
+  els.recordsModal.addEventListener('click', function (e) {
+    if (e.target === els.recordsModal) closeRecords();
+  });
+  els.exportRecords.addEventListener('click', exportRecordsToFile);
+  els.importRecordsFile.addEventListener('change', function () {
+    var files = els.importRecordsFile.files;
+    handleImportFile(files && files[0]);
+  });
+  els.importRecords.addEventListener('click', function () {
+    if (!importPlan) return;
+    var policyEl = document.querySelector('input[name="conflictPolicy"]:checked');
+    var policy = policyEl ? policyEl.value : 'local';
+    var applied = applyImportPlan(importPlan, policy);
+    var parts = [];
+    if (applied.answers) parts.push('新增答案 ' + applied.answers);
+    if (applied.conflictsApplied) parts.push('冲突采用导入 ' + applied.conflictsApplied);
+    if (applied.conflictsKept) parts.push('冲突保留本地 ' + applied.conflictsKept);
+    if (applied.stars) parts.push('收藏 +' + applied.stars);
+    if (applied.slashes) parts.push('斩题 +' + applied.slashes);
+    if (applied.wrongs) parts.push('错题 +' + applied.wrongs);
+    els.importRecordsStatus.textContent = parts.length
+      ? '已合并：' + parts.join('，')
+      : '没有需要合并的新记录';
+    els.importRecords.disabled = true;
+    importPlan = null;
+    els.importRecordsFile.value = '';
+  });
+
   els.btnAiSettings.addEventListener('click', function () { openAiSettings(''); });
   els.aiClose.addEventListener('click', closeAiSettings);
   els.aiCancel.addEventListener('click', closeAiSettings);
@@ -2818,12 +3446,13 @@ window.QUESTION_BANKS = [{"id":"pharmacology","name":"药理学","count":1423,"c
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
     if (!els.aiModal.hidden) closeAiSettings();
+    if (!els.recordsModal.hidden) closeRecords();
     if (qlistOpen) closeQuestionList();
   });
 
   document.addEventListener('keydown', function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (!els.aiModal.hidden || qlistOpen) return;
+    if (!els.aiModal.hidden || !els.recordsModal.hidden || qlistOpen) return;
     var tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
     if (tag === 'input' || tag === 'textarea') return;
     var isSideArrow = e.key === 'ArrowLeft' || e.key === 'ArrowRight';
