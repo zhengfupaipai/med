@@ -1433,6 +1433,27 @@
   html[data-theme="dark"] .records-summary { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .12); }
   html[data-theme="dark"] .conflict-list { border-color: rgba(255, 255, 255, .12); }
   html[data-theme="dark"] .conflict-row { border-bottom-color: rgba(255, 255, 255, .1); }
+
+  .banks {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148, 163, 184, .45) transparent;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+  }
+  .bank-tab { scroll-snap-align: start; }
+  @media (min-width: 621px) {
+    .banks::-webkit-scrollbar { height: 6px; }
+    .banks::-webkit-scrollbar-track { background: transparent; }
+    .banks::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, .35); border-radius: 999px; }
+    .banks::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, .5); }
+  }
+  @media (max-width: 620px) {
+    .banks::-webkit-scrollbar { display: none; }
+  }
+  html[data-theme="green"] .banks { scrollbar-color: rgba(47, 84, 56, .35) transparent; }
+  html[data-theme="green"] .banks::-webkit-scrollbar-thumb { background: rgba(47, 84, 56, .3); }
+  html[data-theme="dark"] .banks { scrollbar-color: rgba(154, 182, 157, .4) transparent; }
+  html[data-theme="dark"] .banks::-webkit-scrollbar-thumb { background: rgba(154, 182, 157, .35); }
 </style>
 </head>
 <body>
@@ -3079,7 +3100,24 @@ window.QUESTION_BANKS = [{"id":"pharmacology","name":"药理学","count":1423,"c
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  function ensureActiveBankVisible() {
+    var active = els.bankTabs.querySelector('.bank-tab.active');
+    if (!active) return;
+    var strip = els.bankTabs.getBoundingClientRect();
+    var tab = active.getBoundingClientRect();
+    var delta = 0;
+    if (tab.left < strip.left) delta = tab.left - strip.left - 8;
+    else if (tab.right > strip.right) delta = tab.right - strip.right + 8;
+    if (!delta) return;
+    var target = Math.max(0, Math.min(
+      els.bankTabs.scrollWidth - els.bankTabs.clientWidth,
+      els.bankTabs.scrollLeft + delta
+    ));
+    els.bankTabs.scrollLeft = target;
+  }
+
   function renderBanks() {
+    var scrollLeft = els.bankTabs.scrollLeft;
     els.bankTabs.innerHTML = '';
     BANKS.forEach(function (bank) {
       var btn = document.createElement('button');
@@ -3097,10 +3135,12 @@ window.QUESTION_BANKS = [{"id":"pharmacology","name":"药理学","count":1423,"c
         state.bankId = bank.id;
         save();
         render();
+        ensureActiveBankVisible();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
       els.bankTabs.appendChild(btn);
     });
+    els.bankTabs.scrollLeft = scrollLeft;
   }
 
   function renderEmpty(title, desc, showAction) {
@@ -3361,6 +3401,21 @@ window.QUESTION_BANKS = [{"id":"pharmacology","name":"药理学","count":1423,"c
     if (qlistOpen) renderQuestionList();
   }
 
+  els.bankTabs.addEventListener('wheel', function (e) {
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    var max = els.bankTabs.scrollWidth - els.bankTabs.clientWidth;
+    if (max <= 1) return;
+    var delta = e.deltaY;
+    if (e.deltaMode === 1) delta *= 16;
+    else if (e.deltaMode === 2) delta *= els.bankTabs.clientWidth;
+    if (!delta) return;
+    var atStart = els.bankTabs.scrollLeft <= 0;
+    var atEnd = els.bankTabs.scrollLeft >= max - 1;
+    if ((delta < 0 && atStart) || (delta > 0 && atEnd)) return;
+    e.preventDefault();
+    els.bankTabs.scrollLeft = Math.max(0, Math.min(max, els.bankTabs.scrollLeft + delta));
+  }, { passive: false });
+
   els.modeButtons.addEventListener('click', function (e) {
     var btn = e.target.closest('[data-mode]');
     if (!btn) return;
@@ -3527,6 +3582,7 @@ window.QUESTION_BANKS = [{"id":"pharmacology","name":"药理学","count":1423,"c
 
   save();
   render();
+  ensureActiveBankVisible();
 })();
 </script>
 <script>
