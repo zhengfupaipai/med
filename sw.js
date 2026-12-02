@@ -1,7 +1,8 @@
-const CACHE = 'patho-quiz-v1';
+const CACHE = 'patho-quiz-v2';
 const ASSETS = [
   './',
   './index.html',
+  './data.js',
   './manifest.webmanifest',
   './favicon.svg',
   './icons/icon-192.png',
@@ -31,6 +32,19 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+
+  if (url.pathname.endsWith('/data.js')) {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          const copy = response.clone();
+          caches.open(CACHE).then((cache) => cache.put(request, copy));
+          return response;
+        })
+        .catch(() => caches.match(request))
+    );
+    return;
+  }
 
   if (request.mode === 'navigate') {
     event.respondWith(
