@@ -1446,8 +1446,16 @@
     .banks::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, .35); border-radius: 999px; }
     .banks::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, .5); }
   }
-  @media (max-width: 620px) {
-    .banks::-webkit-scrollbar { display: none; }
+  @media (max-width: 620px), (hover: none), (pointer: coarse) {
+    .banks {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .banks::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
   }
   html[data-theme="green"] .banks { scrollbar-color: rgba(47, 84, 56, .35) transparent; }
   html[data-theme="green"] .banks::-webkit-scrollbar-thumb { background: rgba(47, 84, 56, .3); }
