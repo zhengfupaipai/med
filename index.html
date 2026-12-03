@@ -887,7 +887,7 @@
     font-size: .8rem;
   }
   .mobile-dock .pos {
-    flex: 0 0 54px;
+    flex: 0 0 58px;
     text-align: center;
     color: var(--muted);
     font-size: .72rem;
@@ -1328,7 +1328,7 @@
     .icon-button svg { width: 18px; height: 18px; }
     .mobile-dock { gap: 4px; padding: 7px; }
     .mobile-dock button { padding: 0 2px; font-size: .72rem; }
-    .mobile-dock .pos { flex-basis: 50px; font-size: .68rem; }
+    .mobile-dock .pos { flex-basis: 54px; font-size: .68rem; }
     .qtext { font-size: 1.08rem; }
     .option { grid-template-columns: 32px minmax(0, 1fr); gap: 8px; font-size: .88rem; }
     .option .key { width: 28px; height: 28px; font-size: .78rem; }
@@ -1340,6 +1340,104 @@
     .stat-card span { font-size: 1.1rem; }
     .modes button { font-size: .66rem; }
     .nav button { font-size: .72rem; letter-spacing: -.02em; }
+  }
+
+  /* Restore pre-redesign typography */
+  .eyebrow { font-size: .82rem; }
+  .subtitle { font-size: .9rem; }
+  .settings-pop-head { font-size: .82rem; }
+  .theme-switch button { font-size: .84rem; }
+  .settings-links .ghost { font-size: .9rem; }
+  .bank-tab { font-size: .95rem; }
+  .bank-tab em { font-size: .74rem; }
+  .chapter-bar > label[for="chapterSelect"] { font-size: .95rem; }
+  .chapter-bar select { font-size: .95rem; }
+  .auto-next-toggle { font-size: .84rem; }
+  .stat-card small { font-size: .8rem; }
+  .stat-card span { font-size: 1.55rem; }
+  .modes button { font-size: .94rem; }
+  .meta { font-size: .92rem; }
+  .pos { font-size: .92rem; }
+  .qtext { font-size: 1.36rem; }
+  .option { grid-template-columns: 38px minmax(0, 1fr); font-size: 1.05rem; }
+  .option .key { width: 34px; height: 34px; font-size: .95rem; }
+  .feedback { font-size: 1rem; }
+  .analysis { font-size: .95rem; }
+  .ai-btn { font-size: .86rem; }
+  .ai-status { font-size: .82rem; }
+  .ghost,
+  .secondary,
+  .primary { font-size: .96rem; }
+  .small { font-size: .9rem; }
+  .done { font-size: .94rem; }
+  .empty-title { font-size: 1.2rem; }
+  .empty p { font-size: .95rem; }
+  .foot { font-size: .8rem; }
+  .modal-note { font-size: .86rem; }
+  .field span { font-size: .86rem; }
+  .field input { font-size: .96rem; }
+  .modal-status { font-size: .84rem; }
+  .records-status { font-size: .84rem; }
+  .records-summary { font-size: .86rem; }
+  .conflict-choice { font-size: .88rem; }
+  .conflict-list { font-size: .84rem; }
+  .answer-card-summary { font-size: .86rem; }
+  .answer-card-legend { font-size: .8rem; }
+  .answer-card-item { font-size: 1rem; }
+  .qlist-head h2 { font-size: 1.3rem; }
+  .qlist-stats { font-size: .86rem; }
+  .qlist-filters button { font-size: .84rem; }
+  .qlist-text { font-size: .95rem; }
+  .qlist-meta { font-size: .8rem; }
+  .qlist-state { font-size: .78rem; }
+  .qlist-num { font-size: .84rem; }
+  .qlist-flag { font-size: .74rem; }
+  .qlist-empty { font-size: .92rem; }
+  .mobile-dock button { font-size: .86rem; }
+  .mobile-dock .pos { font-size: .76rem; }
+
+  @media (max-width: 620px) {
+    .bank-tab { font-size: .88rem; }
+    .bank-tab em { font-size: .7rem; }
+    .chapter-bar > label[for="chapterSelect"] { font-size: .9rem; }
+    .chapter-bar select { font-size: 1rem; }
+    .auto-next-toggle { font-size: .8rem; }
+    .stat-card small { font-size: .76rem; }
+    .stat-card span { font-size: 1.4rem; }
+    .modes button { font-size: .88rem; }
+    .meta { font-size: .9rem; }
+    .pos { font-size: .9rem; }
+    .qtext { font-size: 1.22rem; }
+    .option { grid-template-columns: 38px minmax(0, 1fr); font-size: 1.02rem; }
+    .option .key { width: 34px; height: 34px; font-size: .9rem; }
+    .feedback { font-size: .96rem; }
+    .analysis { font-size: .95rem; }
+    .ai-btn { font-size: .84rem; }
+    .ai-status { font-size: .8rem; }
+    .field input { font-size: 1rem; }
+    .answer-card-summary { font-size: .82rem; }
+    .answer-card-legend { font-size: .76rem; }
+    .answer-card-item { font-size: 1rem; }
+    .qlist-head h2 { font-size: 1.24rem; }
+    .qlist-text { font-size: .95rem; }
+    .mobile-dock button { font-size: .86rem; }
+    .mobile-dock .pos { font-size: .76rem; }
+  }
+
+  @media (max-width: 420px) {
+    .option { grid-template-columns: 34px minmax(0, 1fr); }
+    .option .key { width: 30px; height: 30px; font-size: .88rem; }
+  }
+
+  @media (max-width: 350px) {
+    .bank-tab { font-size: .84rem; }
+    .stat-card small { font-size: .7rem; }
+    .stat-card span { font-size: 1.25rem; }
+    .modes button { font-size: .8rem; }
+    .qtext { font-size: 1.12rem; }
+    .option { font-size: .94rem; }
+    .mobile-dock button { font-size: .8rem; }
+    .mobile-dock .pos { font-size: .72rem; }
   }
 
   .chapter-bar,
