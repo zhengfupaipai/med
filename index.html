@@ -1908,6 +1908,9 @@
     return CHAPTER_NAMES[id] ? ('第' + id + '章 ' + CHAPTER_NAMES[id]) : ('第' + id + '章');
   }
 
+  if (state.bankId === 'microbiology' && BANKS.some(function (b) { return b.id === 'microbiology-300'; })) {
+    state.bankId = 'microbiology-300';
+  }
   var bankExists = BANKS.some(function (b) { return b.id === state.bankId; });
   if (!bankExists) state.bankId = BANKS[0].id;
 
