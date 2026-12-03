@@ -558,6 +558,8 @@
     transition: background-color .15s, border-color .15s, color .15s;
   }
   .icon-button:hover { border-color: var(--accent); color: var(--accent-strong); }
+  .icon-button:disabled { opacity: .45; cursor: not-allowed; }
+  .icon-button:disabled:hover { border-color: var(--glass-border); color: var(--ink); }
   .icon-button svg { width: 20px; height: 20px; display: block; }
 
   .card {
@@ -984,6 +986,81 @@
   .records-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .records-actions .primary { flex: 1 1 200px; }
 
+  body.answer-card-open { overflow: hidden; }
+  .answer-card-card { max-width: 720px; }
+  .answer-card-card:focus { outline: none; }
+  .answer-card-summary { margin: 4px 0 0; color: var(--muted); font-size: .8rem; line-height: 1.5; }
+  .answer-card-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    margin: 2px 0 12px;
+    color: var(--muted);
+    font-size: .75rem;
+  }
+  .answer-card-legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .legend-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--glass-option);
+  }
+  .legend-dot.current {
+    border: 2px solid var(--accent);
+    background: transparent;
+    box-shadow: 0 0 0 2px var(--accent-soft);
+  }
+  .legend-dot.correct { border-color: var(--success); background: var(--success); }
+  .legend-dot.wrong { border-color: var(--danger); background: var(--danger); }
+  .legend-dot.pending { background: var(--panel); }
+  .answer-card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+    gap: 8px;
+    max-height: min(58dvh, 520px);
+    overflow: auto;
+    padding: 5px;
+    scrollbar-width: thin;
+  }
+  .answer-card-grid::-webkit-scrollbar { width: 6px; }
+  .answer-card-grid::-webkit-scrollbar-thumb { border-radius: 999px; background: var(--line); }
+  .answer-card-item {
+    min-width: 0;
+    min-height: 42px;
+    padding: 0 4px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--glass-option);
+    color: var(--ink);
+    box-shadow: inset 0 1px 0 var(--glass-highlight);
+    font-family: inherit;
+    font-size: .9rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: background-color .15s, border-color .15s, box-shadow .15s;
+  }
+  .answer-card-item:hover { border-color: var(--accent); }
+  .answer-card-item.is-current {
+    border-color: var(--accent);
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    box-shadow: inset 0 1px 0 var(--glass-highlight);
+  }
+  .answer-card-item.is-correct {
+    border-color: var(--success-line);
+    background: var(--success-soft);
+    color: var(--success-ink);
+  }
+  .answer-card-item.is-wrong {
+    border-color: var(--danger-line);
+    background: var(--danger-soft);
+    color: var(--danger-ink);
+  }
+  .answer-card-actions { display: flex; gap: 8px; margin-top: 14px; }
+  .answer-card-actions .ghost { width: 100%; min-height: 42px; }
   body.list-open { overflow: hidden; }
   .qlist-overlay {
     position: fixed;
@@ -1165,6 +1242,9 @@
     .modal-card { max-height: 90dvh; padding: 16px; border-radius: 12px; }
     .modal-actions { display: grid; grid-template-columns: 1fr 1fr; }
     .modal-actions button { min-height: 44px; }
+    .answer-card-grid { grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px; max-height: 56dvh; }
+    .answer-card-item { min-height: 40px; font-size: .84rem; }
+    .answer-card-legend { gap: 6px 10px; font-size: .7rem; }
     .records-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .records-actions .primary { flex: none; }
     .qlist-panel {
@@ -1264,6 +1344,7 @@
     .secondary,
     .qlist-item,
     .qlist-filters button,
+    .answer-card-item,
     .field input,
     .chapter-bar select {
       background: var(--panel);
@@ -1342,12 +1423,12 @@
       <button type="button" data-mode="slashed" title="斩题库">斩题</button>
       <button type="button" id="btnMemorize" class="memorize-toggle" aria-pressed="false" title="背题模式">背题</button>
     </div>
-    <button type="button" id="btnQList" class="icon-button" aria-expanded="false" aria-label="题目列表" title="题目列表">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-        <path d="M8 6h11M8 12h11M8 18h11"></path>
-        <circle cx="4" cy="6" r="1"></circle>
-        <circle cx="4" cy="12" r="1"></circle>
-        <circle cx="4" cy="18" r="1"></circle>
+    <button type="button" id="btnAnswerCard" class="icon-button" aria-expanded="false" aria-label="答题卡" title="答题卡" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <rect x="4" y="4" width="7" height="7" rx="1.4"></rect>
+        <rect x="13" y="4" width="7" height="7" rx="1.4"></rect>
+        <rect x="4" y="13" width="7" height="7" rx="1.4"></rect>
+        <rect x="13" y="13" width="7" height="7" rx="1.4"></rect>
       </svg>
     </button>
   </section>
@@ -1454,6 +1535,28 @@
         <button type="button" class="ghost" id="recordsClose2">关闭</button>
       </div>
       <div class="modal-status" id="importRecordsStatus"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="answerCardModal" hidden>
+  <div class="modal-card answer-card-card glass" role="dialog" aria-modal="true" aria-labelledby="answerCardTitle" tabindex="-1">
+    <div class="modal-head">
+      <div>
+        <h2 id="answerCardTitle">答题卡</h2>
+        <p class="answer-card-summary" id="answerCardSummary"></p>
+      </div>
+      <button type="button" class="modal-close" id="answerCardClose" aria-label="关闭">&times;</button>
+    </div>
+    <div class="answer-card-legend" aria-hidden="true">
+      <span><i class="legend-dot current"></i>当前</span>
+      <span><i class="legend-dot correct"></i>答对</span>
+      <span><i class="legend-dot wrong"></i>答错</span>
+      <span><i class="legend-dot pending"></i>未答</span>
+    </div>
+    <div class="answer-card-grid" id="answerCardGrid" aria-label="题号列表"></div>
+    <div class="answer-card-actions">
+      <button type="button" class="ghost" id="answerCardOpenList">详细题目列表</button>
     </div>
   </div>
 </div>
@@ -1573,7 +1676,12 @@
     mobilePrev: document.getElementById('mPrev'),
     mobileNext: document.getElementById('mNext'),
     mobilePos: document.getElementById('mPos'),
-    btnQList: document.getElementById('btnQList'),
+    btnAnswerCard: document.getElementById('btnAnswerCard'),
+    answerCardModal: document.getElementById('answerCardModal'),
+    answerCardClose: document.getElementById('answerCardClose'),
+    answerCardGrid: document.getElementById('answerCardGrid'),
+    answerCardSummary: document.getElementById('answerCardSummary'),
+    answerCardOpenList: document.getElementById('answerCardOpenList'),
     mQList: document.getElementById('mQList'),
     qlistOverlay: document.getElementById('qlistOverlay'),
     qlistPanel: document.getElementById('qlistPanel'),
@@ -2782,7 +2890,6 @@
     document.body.classList.add('list-open');
     els.qlistOverlay.hidden = false;
     els.qlistPanel.hidden = false;
-    els.btnQList.setAttribute('aria-expanded', 'true');
     els.mQList.setAttribute('aria-expanded', 'true');
     renderQuestionList();
   }
@@ -2792,8 +2899,82 @@
     document.body.classList.remove('list-open');
     els.qlistOverlay.hidden = true;
     els.qlistPanel.hidden = true;
-    els.btnQList.setAttribute('aria-expanded', 'false');
     els.mQList.setAttribute('aria-expanded', 'false');
+  }
+
+  var answerCardOpen = false;
+
+  function renderAnswerCard() {
+    var bank = getBank(state.bankId);
+    var s = getSession(state.bankId, null);
+    var questions = s.order.map(function (i) { return bank.questions[i]; });
+    var right = 0;
+    var wrong = 0;
+    questions.forEach(function (q) {
+      var status = qlistStatus(q, s);
+      if (status === 'right') right++;
+      else if (status === 'wrong') wrong++;
+    });
+    var todo = questions.length - right - wrong;
+    els.answerCardSummary.textContent = '共 ' + questions.length + ' 题 · 答对 ' + right +
+      ' · 答错 ' + wrong + ' · 未答 ' + todo;
+    els.answerCardGrid.innerHTML = '';
+    var currentEl = null;
+    questions.forEach(function (q, index) {
+      var status = qlistStatus(q, s);
+      var item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'answer-card-item' +
+        (status === 'right' ? ' is-correct' : status === 'wrong' ? ' is-wrong' : '') +
+        (index === s.index ? ' is-current' : '');
+      item.textContent = String(index + 1);
+      item.setAttribute('aria-label', '第' + (index + 1) + '题' +
+        (index === s.index ? '，当前题' : status === 'right' ? '，答对' :
+          status === 'wrong' ? '，答错' : '，未答'));
+      item.setAttribute('aria-current', index === s.index ? 'true' : 'false');
+      item.addEventListener('click', function () { jumpToQuestion(index); });
+      els.answerCardGrid.appendChild(item);
+      if (index === s.index) currentEl = item;
+    });
+    if (currentEl) {
+      setTimeout(function () {
+        if (!currentEl.isConnected) return;
+        var gridRect = els.answerCardGrid.getBoundingClientRect();
+        var itemRect = currentEl.getBoundingClientRect();
+        els.answerCardGrid.scrollTop += itemRect.top - gridRect.top -
+          (els.answerCardGrid.clientHeight - itemRect.height) / 2;
+      }, 0);
+    }
+  }
+
+  function openAnswerCard() {
+    if (els.quiz.hidden) return;
+    clearAutoNext();
+    var menu = document.getElementById('settingsMenu');
+    if (menu) menu.open = false;
+    if (qlistOpen) closeQuestionList();
+    answerCardOpen = true;
+    document.body.classList.add('answer-card-open');
+    els.answerCardModal.hidden = false;
+    els.btnAnswerCard.setAttribute('aria-expanded', 'true');
+    renderAnswerCard();
+    setTimeout(function () {
+      var card = els.answerCardModal.querySelector('.answer-card-card');
+      if (card) card.focus();
+    }, 30);
+  }
+
+  function closeAnswerCard() {
+    if (!answerCardOpen && els.answerCardModal.hidden) return;
+    answerCardOpen = false;
+    document.body.classList.remove('answer-card-open');
+    els.answerCardModal.hidden = true;
+    els.btnAnswerCard.setAttribute('aria-expanded', 'false');
+  }
+
+  function openAnswerCardList() {
+    closeAnswerCard();
+    openQuestionList();
   }
 
   function jumpToQuestion(index) {
@@ -2803,6 +2984,7 @@
     var scrollY = window.scrollY || window.pageYOffset || 0;
     s.index = index;
     save();
+    closeAnswerCard();
     closeQuestionList();
     render();
     restoreScroll(scrollY);
@@ -3014,6 +3196,7 @@
       return !isSlashed(bank.id, qid);
     }).length;
 
+    els.btnAnswerCard.disabled = !total;
     els.statTotal.textContent = total;
     els.statAnswered.textContent = answeredCount;
     els.statRate.textContent = answeredCount ? Math.round(correctList.length / answeredCount * 100) + '%' : '0%';
@@ -3216,6 +3399,7 @@
     els.mobileNext.disabled = s.index === total - 1;
     els.mobileDock.hidden = false;
     if (qlistOpen) renderQuestionList();
+    if (answerCardOpen) renderAnswerCard();
   }
 
   els.bankTabs.addEventListener('wheel', function (e) {
@@ -3252,8 +3436,51 @@
   els.btnSlash.addEventListener('click', function () { toggleMark('slashed'); });
   els.mobilePrev.addEventListener('click', function () { move(-1); });
   els.mobileNext.addEventListener('click', function () { move(1); });
-  els.btnQList.addEventListener('click', openQuestionList);
+  els.btnAnswerCard.addEventListener('click', openAnswerCard);
+  els.answerCardClose.addEventListener('click', closeAnswerCard);
+  els.answerCardModal.addEventListener('click', function (e) {
+    if (e.target === els.answerCardModal) closeAnswerCard();
+  });
+  els.answerCardOpenList.addEventListener('click', openAnswerCardList);
   els.mQList.addEventListener('click', openQuestionList);
+
+  var swipeStart = null;
+  var swipeSuppressClick = false;
+  var swipeSurface = document.querySelector('main.card');
+  if (swipeSurface) {
+    swipeSurface.addEventListener('pointerdown', function (e) {
+      if (!e.isPrimary || e.pointerType === 'mouse') return;
+      swipeSuppressClick = false;
+      if (e.target && e.target.closest &&
+          e.target.closest('input, select, textarea, label')) return;
+      swipeStart = { x: e.clientX, y: e.clientY, time: Date.now(), pointerId: e.pointerId };
+    });
+    swipeSurface.addEventListener('pointerup', function (e) {
+      if (!swipeStart || !e.isPrimary || e.pointerId !== swipeStart.pointerId) {
+        swipeStart = null;
+        return;
+      }
+      var dx = e.clientX - swipeStart.x;
+      var dy = e.clientY - swipeStart.y;
+      var elapsed = Date.now() - swipeStart.time;
+      swipeStart = null;
+      if (elapsed > 700 || Math.abs(dx) < 64 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+      var ctx = currentQuestion();
+      if (!ctx) return;
+      var next = ctx.session.index + (dx < 0 ? 1 : -1);
+      if (next < 0 || next >= ctx.session.order.length) return;
+      swipeSuppressClick = true;
+      setTimeout(function () { swipeSuppressClick = false; }, 400);
+      move(dx < 0 ? 1 : -1);
+    });
+    swipeSurface.addEventListener('pointercancel', function () { swipeStart = null; });
+  }
+  document.addEventListener('click', function (e) {
+    if (!swipeSuppressClick) return;
+    swipeSuppressClick = false;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
   els.qlistClose.addEventListener('click', closeQuestionList);
   els.qlistOverlay.addEventListener('click', closeQuestionList);
   els.qlistFilters.addEventListener('click', function (e) {
@@ -3320,6 +3547,7 @@
     if (!els.aiModal.hidden) closeAiSettings();
     if (!els.recordsModal.hidden) closeRecords();
     if (qlistOpen) closeQuestionList();
+    if (answerCardOpen) closeAnswerCard();
     var menu = document.getElementById('settingsMenu');
     if (menu && menu.open) menu.open = false;
   });
@@ -3327,7 +3555,7 @@
   document.addEventListener('keydown', function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     var menu = document.getElementById('settingsMenu');
-    if (!els.aiModal.hidden || !els.recordsModal.hidden || qlistOpen || (menu && menu.open)) return;
+    if (!els.aiModal.hidden || !els.recordsModal.hidden || qlistOpen || answerCardOpen || (menu && menu.open)) return;
     var tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
     if (tag === 'input' || tag === 'textarea') return;
     var isSideArrow = e.key === 'ArrowLeft' || e.key === 'ArrowRight';
