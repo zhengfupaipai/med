@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>显微形态学 · 大体标本识图</title>
+<meta name="theme-color" content="#f7f5ef">
+<meta name="description" content="显微形态学大体标本识图练习">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="标本识图">
+<style>
+  :root {
+    --bg: #f7f5ef;
+    --bg-deep: #efece3;
+    --ink: #1f2a26;
+    --muted: #6d7a73;
+    --muted-strong: #4d5a54;
+    --line: #dfe5df;
+    --panel: rgba(255, 255, 255, .86);
+    --panel-solid: #fff;
+    --accent: #1f7a68;
+    --accent-strong: #176352;
+    --accent-soft: #e6f2ee;
+    --accent-line: #b9d8ce;
+    --success: #1f7a68;
+    --success-soft: #e7f4ef;
+    --danger: #b5473a;
+    --danger-soft: #fbece9;
+    --warn: #9a6a1f;
+    --warn-soft: #fdf5e3;
+    --shadow: 0 26px 70px -30px rgba(32, 54, 45, .38), 0 2px 8px rgba(32, 54, 45, .06);
+  }
+  html[data-theme="dark"] {
+    --bg: #111713;
+    --bg-deep: #0b100d;
+    --ink: #edf3ef;
+    --muted: #a1aea7;
+    --muted-strong: #c3cec8;
+    --line: #2a352f;
+    --panel: rgba(20, 29, 24, .88);
+    --panel-solid: #18221c;
+    --accent: #6bc7b1;
+    --accent-strong: #8bd9c6;
+    --accent-soft: #17352c;
+    --accent-line: #2c6657;
+    --success: #77d2bb;
+    --success-soft: #17352c;
+    --danger: #f0a093;
+    --danger-soft: #3a211e;
+    --warn: #e4bd70;
+    --warn-soft: #352b19;
+    --shadow: 0 26px 70px -30px rgba(0, 0, 0, .8), 0 2px 8px rgba(0, 0, 0, .25);
+  }
+  * { box-sizing: border-box; }
+  html, body { min-height: 100%; }
+  body {
+    margin: 0;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 12% 0%, rgba(31, 122, 104, .10), transparent 34%),
+      radial-gradient(circle at 92% 8%, rgba(180, 150, 80, .09), transparent 30%),
+      linear-gradient(180deg, var(--bg), var(--bg-deep));
+    background-attachment: fixed;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font: inherit; }
+  .app {
+    width: min(980px, 100%);
+    margin: 0 auto;
+    padding: 16px 14px calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 2px 2px 14px;
+  }
+  .back {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    min-height: 38px;
+    padding: 0 13px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--panel);
+    color: var(--muted-strong);
+    font-size: .82rem;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: var(--shadow);
+  }
+  .back:hover { border-color: var(--accent); color: var(--accent); }
+  .titles { min-width: 0; flex: 1; }
+  .titles h1 {
+    margin: 0;
+    font-size: clamp(1.28rem, 4vw, 1.7rem);
+    line-height: 1.2;
+    letter-spacing: -.01em;
+  }
+  .titles p {
+    margin: 3px 0 0;
+    color: var(--muted);
+    font-size: .78rem;
+    font-weight: 600;
+  }
+  .theme-btn {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--panel);
+    color: var(--ink);
+    box-shadow: var(--shadow);
+    cursor: pointer;
+  }
+  .theme-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .chapter-tabs {
+    display: flex;
+    gap: 8px;
+    margin: 2px 0 12px;
+  }
+  .chapter-tab {
+    flex: 1 1 0;
+    min-height: 46px;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel);
+    color: var(--muted-strong);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .5) inset;
+    font-size: .9rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background-color .15s, border-color .15s, color .15s;
+  }
+  .chapter-tab small {
+    display: block;
+    margin-top: 1px;
+    color: var(--muted);
+    font-size: .68rem;
+    font-weight: 600;
+  }
+  .chapter-tab.active {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+  }
+  .chapter-tab.active small { color: rgba(255, 255, 255, .76); }
+  .progress-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 2px 12px;
+    color: var(--muted);
+    font-size: .78rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .progress {
+    flex: 1;
+    height: 7px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgba(31, 122, 104, .12);
+  }
+  html[data-theme="dark"] .progress { background: rgba(107, 199, 177, .14); }
+  .progress span {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--accent), #83a93f);
+    transition: width .18s ease;
+  }
+  .card {
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--panel);
+    box-shadow: var(--shadow);
+    -webkit-backdrop-filter: blur(16px) saturate(1.1);
+    backdrop-filter: blur(16px) saturate(1.1);
+  }
+  .image-frame {
+    display: grid;
+    place-items: center;
+    min-height: 220px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+  }
+  .image-frame img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: min(42vh, 560px);
+    object-fit: contain;
+    cursor: zoom-in;
+  }
+  .prompt {
+    margin: 13px 2px 11px;
+    font-size: 1.08rem;
+    font-weight: 800;
+    line-height: 1.45;
+    letter-spacing: -.01em;
+  }
+  .options { display: grid; gap: 8px; }
+  .option {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    align-items: start;
+    gap: 10px;
+    width: 100%;
+    min-height: 50px;
+    padding: 9px 11px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: var(--panel-solid);
+    color: var(--ink);
+    font-size: .95rem;
+    line-height: 1.45;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color .15s, border-color .15s, transform .12s;
+  }
+  .option:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .option:active:not(:disabled) { transform: scale(.995); }
+  .option:disabled { cursor: default; }
+  .option .key {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--bg-deep);
+    color: var(--muted-strong);
+    font-size: .8rem;
+    font-weight: 800;
+  }
+  html[data-theme="dark"] .option:not(.correct):not(.wrong) .key { background: #243029; }
+  .option .txt { min-width: 0; padding-top: 3px; overflow-wrap: anywhere; }
+  .option.correct {
+    border-color: var(--accent-line);
+    background: var(--success-soft);
+  }
+  .option.correct .key { background: var(--success); color: var(--bg); }
+  .option.wrong {
+    border-color: #e4b4ac;
+    background: var(--danger-soft);
+  }
+  .option.wrong .key { background: var(--danger); color: #fff; }
+  .option.dimmed { opacity: .62; }
+  .feedback {
+    margin-top: 12px;
+    padding: 12px 13px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: var(--warn-soft);
+    color: var(--muted-strong);
+    font-size: .84rem;
+    line-height: 1.65;
+    white-space: pre-wrap;
+  }
+  .feedback.ok {
+    border-color: var(--accent-line);
+    background: var(--success-soft);
+    color: var(--ink);
+  }
+  .feedback.bad {
+    border-color: #e4b4ac;
+    background: var(--danger-soft);
+    color: var(--ink);
+  }
+  .feedback .fb-title {
+    display: block;
+    margin-bottom: 4px;
+    font-weight: 800;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 13px;
+  }
+  .actions button {
+    flex: 0 0 auto;
+    min-height: 42px;
+    padding: 0 14px;
+    border-radius: 10px;
+    font-size: .86rem;
+    font-weight: 800;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .ghost {
+    border: 1px solid var(--line);
+    background: var(--panel-solid);
+    color: var(--muted-strong);
+  }
+  .ghost:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .primary {
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: #fff;
+  }
+  .primary:hover:not(:disabled) { background: var(--accent-strong); border-color: var(--accent-strong); }
+  .actions button:disabled { opacity: .45; cursor: default; }
+  .actions .next { flex: 1 1 130px; }
+  .actions .reset { margin-left: auto; }
+  .foot-hint {
+    margin: 13px 4px 0;
+    color: var(--muted);
+    font-size: .73rem;
+    line-height: 1.6;
+    text-align: center;
+  }
+  .viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    background: rgba(4, 8, 15, .93);
+    cursor: zoom-out;
+  }
+  .viewer[hidden] { display: none !important; }
+  .viewer img {
+    max-width: 96vw;
+    max-height: 94vh;
+    object-fit: contain;
+    border-radius: 6px;
+    box-shadow: 0 30px 90px -20px rgba(0, 0, 0, .8);
+  }
+  body.viewer-open { overflow: hidden; }
+  @media (max-width: 560px) {
+    .app { padding: 10px 10px calc(18px + env(safe-area-inset-bottom, 0px)); }
+    .topbar { gap: 9px; padding-bottom: 10px; }
+    .back { padding: 0 10px; font-size: .76rem; }
+    .titles h1 { font-size: 1.22rem; }
+    .titles p { font-size: .7rem; }
+    .card { padding: 11px; border-radius: 15px; }
+    .image-frame { min-height: 170px; border-radius: 10px; }
+    .image-frame img { max-height: 40vh; }
+    .prompt { margin: 10px 1px 9px; font-size: 1rem; }
+    .option { min-height: 47px; padding: 8px 10px; font-size: .92rem; }
+    .option .key { width: 28px; height: 28px; }
+    .feedback { font-size: .8rem; }
+    .actions .reset { margin-left: auto; }
+    .actions button { flex: 0 0 auto; padding: 0 11px; }
+    .actions .next { flex: 1 1 auto; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <a class="back" href="./index.html">← 返回刷题</a>
+    <div class="titles">
+      <h1>显微形态学</h1>
+      <p>大体标本 · 肉眼观察</p>
+    </div>
+    <button type="button" class="theme-btn" id="themeBtn" aria-label="切换主题" title="切换主题">◐</button>
+  </header>
+
+  <div class="chapter-tabs" id="chapterTabs" role="tablist" aria-label="标本类型"></div>
+
+  <div class="progress-row">
+    <span id="progressText">— / —</span>
+    <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+    <span id="scoreText">正确 0 / 0</span>
+  </div>
+
+  <main class="card">
+    <div class="image-frame">
+      <img id="qImage" alt="" decoding="async" title="点击图片放大">
+    </div>
+    <div class="prompt" id="prompt"></div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback" hidden></div>
+    <div class="actions">
+      <button type="button" class="ghost" id="prevBtn">上一题</button>
+      <button type="button" class="ghost reset" id="resetBtn">重做本章</button>
+      <button type="button" class="primary next" id="nextBtn">下一题</button>
+    </div>
+  </main>
+
+  <p class="foot-hint">点击图片可放大 · 键盘 A–D / 1–4 选择，← → 切换题目</p>
+</div>
+
+<div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-label="查看大图">
+  <img id="viewerImg" alt="">
+</div>
+
+<script src="./micro-data.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var LS_KEY = 'micro-morphology-quiz-v1';
+  var BANK = window.MICRO_BANK;
+  if (!BANK || !Array.isArray(BANK.questions)) {
+    document.getElementById('prompt').textContent = '题库加载失败';
+    return;
+  }
+
+  var CHAPTERS = (BANK.chapters || [
+    { id: 1, name: '大体标本', title: '第一部分 大体标本' }
+  ]).filter(function (c) { return Number(c.id) === 1; });
+  if (!CHAPTERS.length) CHAPTERS = [{ id: 1, name: '大体标本', title: '第一部分 大体标本' }];
+
+  var els = {
+    chapterTabs: document.getElementById('chapterTabs'),
+    progressText: document.getElementById('progressText'),
+    progressBar: document.getElementById('progressBar'),
+    scoreText: document.getElementById('scoreText'),
+    image: document.getElementById('qImage'),
+    prompt: document.getElementById('prompt'),
+    options: document.getElementById('options'),
+    feedback: document.getElementById('feedback'),
+    prevBtn: document.getElementById('prevBtn'),
+    nextBtn: document.getElementById('nextBtn'),
+    resetBtn: document.getElementById('resetBtn'),
+    themeBtn: document.getElementById('themeBtn'),
+    viewer: document.getElementById('viewer'),
+    viewerImg: document.getElementById('viewerImg')
+  };
+
+  var state = loadState();
+  var chapter = Number(state.chapter) || CHAPTERS[0].id;
+  if (!chapterExists(chapter)) chapter = CHAPTERS[0].id;
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(LS_KEY);
+      var val = raw ? JSON.parse(raw) : null;
+      if (!val || typeof val !== 'object') val = {};
+      if (!val.answers || typeof val.answers !== 'object') val.answers = {};
+      if (!val.index || typeof val.index !== 'object') val.index = {};
+      return val;
+    } catch (e) {
+      return { answers: {}, index: {} };
+    }
+  }
+
+  function saveState() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function applyTheme() {
+    var saved = '';
+    try { saved = localStorage.getItem(LS_KEY + '-theme') || ''; } catch (e) {}
+    var theme = saved || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', theme);
+    els.themeBtn.textContent = theme === 'dark' ? '☀' : '◐';
+    els.themeBtn.title = theme === 'dark' ? '切换浅色' : '切换深色';
+    var themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) themeMeta.setAttribute('content', theme === 'dark' ? '#111713' : '#f7f5ef');
+  }
+
+  function chapterExists(id) {
+    return CHAPTERS.some(function (c) { return Number(c.id) === Number(id); });
+  }
+
+  function chapterInfo(id) {
+    for (var i = 0; i < CHAPTERS.length; i++) {
+      if (Number(CHAPTERS[i].id) === Number(id)) return CHAPTERS[i];
+    }
+    return { id: id, name: '标本', title: '标本' };
+  }
+
+  function questionsFor(id) {
+    return BANK.questions.filter(function (q) { return Number(q.chapter) === Number(id); });
+  }
+
+  function currentIndex() {
+    var i = Number(state.index[chapter]);
+    return isFinite(i) ? Math.max(0, i) : 0;
+  }
+
+  function currentQuestion() {
+    var list = questionsFor(chapter);
+    if (!list.length) return null;
+    var i = Math.min(currentIndex(), list.length - 1);
+    state.index[chapter] = i;
+    return list[i];
+  }
+
+  function chapterStats() {
+    var list = questionsFor(chapter);
+    var answered = 0;
+    var correct = 0;
+    list.forEach(function (q) {
+      var key = state.answers[q.id];
+      if (!key) return;
+      answered++;
+      if (q.answerKeys.indexOf(key) !== -1) correct++;
+    });
+    return { total: list.length, answered: answered, correct: correct };
+  }
+
+  function renderChapterTabs() {
+    els.chapterTabs.innerHTML = '';
+    CHAPTERS.forEach(function (c) {
+      var list = questionsFor(c.id);
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chapter-tab' + (Number(c.id) === Number(chapter) ? ' active' : '');
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', Number(c.id) === Number(chapter) ? 'true' : 'false');
+      btn.innerHTML = '<span></span><small></small>';
+      btn.querySelector('span').textContent = c.name;
+      btn.querySelector('small').textContent = list.length + ' 题 · ' + (c.id === 1 ? '肉眼观察' : '镜下观察');
+      btn.addEventListener('click', function () {
+        if (Number(c.id) === Number(chapter)) return;
+        chapter = Number(c.id);
+        state.chapter = chapter;
+        saveState();
+        render();
+      });
+      els.chapterTabs.appendChild(btn);
+    });
+  }
+
+  function renderOption(q, option) {
+    var selected = state.answers[q.id];
+    var answered = !!selected;
+    var isAnswer = q.answerKeys.indexOf(option.key) !== -1;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'option';
+    btn.innerHTML = '<span class="key"></span><span class="txt"></span>';
+    btn.querySelector('.key').textContent = option.key;
+    btn.querySelector('.txt').textContent = option.text;
+
+    if (answered) {
+      btn.disabled = true;
+      if (isAnswer) btn.classList.add('correct');
+      if (option.key === selected && !isAnswer) btn.classList.add('wrong');
+      if (!isAnswer && option.key !== selected) btn.classList.add('dimmed');
+    } else {
+      btn.addEventListener('click', function () { choose(q, option.key); });
+    }
+    return btn;
+  }
+
+  function renderFeedback(q) {
+    var selected = state.answers[q.id];
+    if (!selected) {
+      els.feedback.hidden = true;
+      els.feedback.className = 'feedback';
+      els.feedback.textContent = '';
+      return;
+    }
+    var correct = q.answerKeys.indexOf(selected) !== -1;
+    els.feedback.hidden = false;
+    els.feedback.className = 'feedback ' + (correct ? 'ok' : 'bad');
+    els.feedback.innerHTML = '';
+    var title = document.createElement('span');
+    title.className = 'fb-title';
+    title.textContent = correct
+      ? '回答正确：' + q.answerText.join('、')
+      : '回答错误，正确答案：' + q.answerKeys.join('、') + '　' + q.answerText.join('、');
+    var body = document.createElement('span');
+    body.textContent = (q.analysis || '').replace(/^答案：[^\n]*\n?/, '');
+    els.feedback.appendChild(title);
+    els.feedback.appendChild(body);
+  }
+
+  function render() {
+    var q = currentQuestion();
+    if (!q) return;
+    var list = questionsFor(chapter);
+    var i = currentIndex();
+    var info = chapterInfo(chapter);
+    var stats = chapterStats();
+
+    els.image.src = q.image;
+    els.image.alt = q.imageAlt || info.name + '图片';
+    els.prompt.textContent = '请识别下图所示' + (Number(chapter) === 1 ? '大体标本' : '切片标本');
+    els.options.innerHTML = '';
+    q.options.forEach(function (option) {
+      els.options.appendChild(renderOption(q, option));
+    });
+    renderFeedback(q);
+
+    els.progressText.textContent = '第 ' + (i + 1) + ' / ' + list.length + ' 题';
+    els.progressBar.style.width = (list.length ? ((i + 1) / list.length * 100) : 0) + '%';
+    els.scoreText.textContent = '正确 ' + stats.correct + ' / ' + stats.answered;
+    els.prevBtn.disabled = i <= 0;
+    els.nextBtn.disabled = i >= list.length - 1;
+    els.nextBtn.textContent = i >= list.length - 1 ? '最后一题' : '下一题';
+    els.resetBtn.disabled = stats.answered === 0;
+
+    renderChapterTabs();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function choose(q, key) {
+    if (state.answers[q.id]) return;
+    state.answers[q.id] = key;
+    saveState();
+    render();
+  }
+
+  function move(delta) {
+    var list = questionsFor(chapter);
+    var next = currentIndex() + delta;
+    if (next < 0 || next >= list.length) return;
+    state.index[chapter] = next;
+    saveState();
+    render();
+  }
+
+  function resetChapter() {
+    var list = questionsFor(chapter);
+    var stats = chapterStats();
+    if (!stats.answered) return;
+    if (!window.confirm('重做本章？将清除「' + chapterInfo(chapter).name + '」的答题记录。')) return;
+    list.forEach(function (q) { delete state.answers[q.id]; });
+    state.index[chapter] = 0;
+    saveState();
+    render();
+  }
+
+  function openViewer() {
+    var src = els.image.getAttribute('src');
+    if (!src) return;
+    els.viewerImg.src = src;
+    els.viewerImg.alt = els.image.alt || '标本图片';
+    els.viewer.hidden = false;
+    document.body.classList.add('viewer-open');
+  }
+
+  function closeViewer() {
+    els.viewer.hidden = true;
+    els.viewerImg.removeAttribute('src');
+    document.body.classList.remove('viewer-open');
+  }
+
+  els.prevBtn.addEventListener('click', function () { move(-1); });
+  els.nextBtn.addEventListener('click', function () { move(1); });
+  els.resetBtn.addEventListener('click', resetChapter);
+  els.image.addEventListener('click', openViewer);
+  els.viewer.addEventListener('click', closeViewer);
+  els.themeBtn.addEventListener('click', function () {
+    var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    els.themeBtn.textContent = next === 'dark' ? '☀' : '◐';
+    var themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) themeMeta.setAttribute('content', next === 'dark' ? '#111713' : '#f7f5ef');
+    try { localStorage.setItem(LS_KEY + '-theme', next); } catch (e) {}
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      if (!els.viewer.hidden) closeViewer();
+      return;
+    }
+    if (!els.viewer.hidden) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    var q = currentQuestion();
+    if (!q) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); move(-1); return; }
+    if (e.key === 'ArrowRight') { e.preventDefault(); move(1); return; }
+    if (e.key === 'Enter') {
+      if (state.answers[q.id]) { e.preventDefault(); move(1); }
+      return;
+    }
+    var letter = '';
+    if (e.key.length === 1) {
+      var c = e.key.toUpperCase();
+      if (c >= 'A' && c <= 'D') letter = c;
+      if (c >= '1' && c <= '4') letter = String.fromCharCode(64 + Number(c));
+    }
+    if (!letter) return;
+    e.preventDefault();
+    var option = q.options.filter(function (o) { return o.key === letter; })[0];
+    if (option) choose(q, option.key);
+  });
+
+  applyTheme();
+  render();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,7 +1,9 @@
-const CACHE = 'patho-quiz-v13';
+const CACHE = 'patho-quiz-v15-micro-gross';
 const ASSETS = [
   './',
   './index.html',
+  './micro.html',
+  './micro-data.js',
   './data.js',
   './manifest.webmanifest',
   './favicon.svg',

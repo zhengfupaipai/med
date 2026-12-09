@@ -361,6 +361,14 @@
     color: #fff;
   }
   .bank-tab.active em { background: rgba(255, 255, 255, .22); color: #fff; }
+  .bank-tab.micro-tab {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+  }
+  .bank-tab.micro-tab b { color: var(--accent-strong); }
+  .bank-tab.micro-tab em { background: var(--accent); color: #fff; }
+  .bank-tab.micro-tab:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-strong); }
 
   .chapter-bar {
     display: flex;
@@ -675,6 +683,45 @@
     font-size: .84rem;
     line-height: 1.6;
   }
+
+  .qimage {
+    margin: 0 0 18px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: inset 0 1px 0 var(--glass-highlight);
+  }
+  .qimage img {
+    display: block;
+    width: 100%;
+    max-height: 58vh;
+    object-fit: contain;
+    background: #fff;
+    cursor: zoom-in;
+  }
+  .qimage img:active { cursor: zoom-out; }
+
+  .image-viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    background: rgba(4, 8, 15, .92);
+    cursor: zoom-out;
+  }
+  .image-viewer[hidden] { display: none !important; }
+  .image-viewer img {
+    max-width: 96vw;
+    max-height: 94vh;
+    object-fit: contain;
+    border-radius: 6px;
+    box-shadow: 0 30px 90px -20px rgba(0, 0, 0, .8);
+  }
+  body.image-open { overflow: hidden; }
 
   .options { display: grid; gap: 10px; }
   .option {
@@ -1605,6 +1652,9 @@
         <span class="pos" id="qPos"></span>
       </div>
       <div class="progress"><div id="progressBar"></div></div>
+      <div class="qimage" id="qImageWrap" hidden>
+        <img id="qImage" alt="" decoding="async" title="点击图片放大">
+      </div>
       <div class="qtext" id="qText"></div>
       <div class="image-warning" id="qImageWarning" hidden></div>
       <div class="options" id="qOptions"></div>
@@ -1630,6 +1680,10 @@
     <span>快捷键：A–E / 1–5 选择答案，← → 切换题目</span>
     <span>答题记录可导出备份；API Key 仅保存在本浏览器</span>
   </footer>
+</div>
+
+<div class="image-viewer" id="imageViewer" hidden role="dialog" aria-modal="true" aria-label="查看大图">
+  <img id="imageViewerImg" alt="">
 </div>
 
 <div class="modal" id="aiModal" hidden>
@@ -1795,6 +1849,10 @@
     doneText: document.getElementById('doneText'),
     qMeta: document.getElementById('qMeta'),
     qText: document.getElementById('qText'),
+    qImageWrap: document.getElementById('qImageWrap'),
+    qImage: document.getElementById('qImage'),
+    imageViewer: document.getElementById('imageViewer'),
+    imageViewerImg: document.getElementById('imageViewerImg'),
     qImageWarning: document.getElementById('qImageWarning'),
     qOptions: document.getElementById('qOptions'),
     feedback: document.getElementById('feedback'),
@@ -2287,6 +2345,21 @@
     }
     state.modes[bankId] = main.mode;
     return main;
+  }
+
+  function openImageViewer() {
+    var src = els.qImage.getAttribute('src');
+    if (!src) return;
+    els.imageViewerImg.src = src;
+    els.imageViewerImg.alt = els.qImage.alt || '题目图片';
+    els.imageViewer.hidden = false;
+    document.body.classList.add('image-open');
+  }
+
+  function closeImageViewer() {
+    els.imageViewer.hidden = true;
+    els.imageViewerImg.removeAttribute('src');
+    document.body.classList.remove('image-open');
   }
 
   function isMemorize() {
@@ -3273,7 +3346,26 @@
   function renderBanks() {
     var scrollLeft = els.bankTabs.scrollLeft;
     els.bankTabs.innerHTML = '';
+    var microBank = BANKS.filter(function (b) { return b.id === 'micro-morphology'; })[0];
+    if (microBank) {
+      var microBtn = document.createElement('button');
+      microBtn.type = 'button';
+      microBtn.className = 'bank-tab micro-tab' + (state.bankId === microBank.id ? ' active' : '');
+      var microName = document.createElement('b');
+      microName.textContent = '标本识图';
+      var microCount = document.createElement('em');
+      var microGross = microBank.questions.filter(function (q) { return Number(q.chapter) === 1; }).length;
+      microCount.textContent = (microGross || microBank.questions.length) + ' 题';
+      microBtn.appendChild(microName);
+      microBtn.appendChild(microCount);
+      microBtn.title = '显微形态学 · 大体标本识图';
+      microBtn.addEventListener('click', function () {
+        window.location.href = './micro.html';
+      });
+      els.bankTabs.appendChild(microBtn);
+    }
     BANKS.forEach(function (bank) {
+      if (bank.id === 'micro-morphology') return;
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'bank-tab' + (bank.id === state.bankId ? ' active' : '');
@@ -3449,6 +3541,15 @@
     }
 
     els.qText.textContent = q.question;
+    if (q.image) {
+      els.qImage.src = q.image;
+      els.qImage.alt = q.imageAlt || '题目图片';
+      els.qImageWrap.hidden = false;
+    } else {
+      els.qImage.removeAttribute('src');
+      els.qImage.alt = '';
+      els.qImageWrap.hidden = true;
+    }
     els.qImageWarning.hidden = !q.needsImage;
     if (q.needsImage) {
       els.qImageWarning.textContent = '缺图提示：本题依赖图片，题库未包含原图，答案与解析可能不完整。';
@@ -3643,6 +3744,9 @@
     e.preventDefault();
     e.stopPropagation();
   }, true);
+  els.qImage.addEventListener('click', openImageViewer);
+  els.imageViewer.addEventListener('click', closeImageViewer);
+
   els.qlistClose.addEventListener('click', closeQuestionList);
   els.qlistOverlay.addEventListener('click', closeQuestionList);
   els.qlistFilters.addEventListener('click', function (e) {
@@ -3706,6 +3810,7 @@
   });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
+    if (!els.imageViewer.hidden) closeImageViewer();
     if (!els.aiModal.hidden) closeAiSettings();
     if (!els.recordsModal.hidden) closeRecords();
     if (qlistOpen) closeQuestionList();
@@ -3717,7 +3822,7 @@
   document.addEventListener('keydown', function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     var menu = document.getElementById('settingsMenu');
-    if (!els.aiModal.hidden || !els.recordsModal.hidden || qlistOpen || answerCardOpen || (menu && menu.open)) return;
+    if (!els.imageViewer.hidden || !els.aiModal.hidden || !els.recordsModal.hidden || qlistOpen || answerCardOpen || (menu && menu.open)) return;
     var tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
     if (tag === 'input' || tag === 'textarea') return;
     var isSideArrow = e.key === 'ArrowLeft' || e.key === 'ArrowRight';
