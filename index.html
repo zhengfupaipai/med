@@ -1620,8 +1620,8 @@
     <div class="modes" id="modeButtons">
       <button type="button" data-mode="seq" title="顺序练习">顺序</button>
       <button type="button" data-mode="random" title="随机练习">随机</button>
-      <button type="button" data-mode="wrong" title="错题本">错题</button>
-      <button type="button" data-mode="starred" title="收藏">收藏</button>
+      <button type="button" data-mode="wrong" title="错题本（自动保留进度）">错题</button>
+      <button type="button" data-mode="starred" title="收藏（自动保留进度）">收藏</button>
       <button type="button" data-mode="slashed" title="斩题库">斩题</button>
       <button type="button" id="btnMemorize" class="memorize-toggle" aria-pressed="false" title="背题模式">背题</button>
     </div>
@@ -2289,6 +2289,69 @@
       !s.order.some(function (i) { return i < 0 || i >= bank.questions.length; });
   }
 
+  function specialStore(bankId, mode) {
+    if (mode === 'wrong') return state.wrongSessions;
+    if (mode === 'starred') return state.starSessions;
+    if (mode === 'slashed') return state.slashSessions;
+    return null;
+  }
+
+  function syncSpecialSession(bankId, mode, chapter) {
+    var slot = specialStore(bankId, mode);
+    if (!slot) return null;
+    var bank = getBank(bankId);
+    chapter = Number(chapter) || 0;
+    var existing = slot[bankId];
+    var same = sessionValid(existing, bankId) && existing.mode === mode &&
+      Number(existing.chapter) === chapter;
+    var fresh = createSession(bankId, mode, chapter);
+    if (!same) {
+      // 换章节时保留已作答记录，但重新生成当前章节的题序
+      if (existing && existing.answers && typeof existing.answers === 'object') {
+        fresh.answers = existing.answers;
+      }
+      slot[bankId] = fresh;
+      return fresh;
+    }
+    // 保留原题序、当前题和作答记录；只补入新增题、移除已取消的题
+    var wanted = {};
+    fresh.order.forEach(function (i) { wanted[i] = true; });
+    var order = existing.order.filter(function (i) { return wanted[i]; });
+    var present = {};
+    order.forEach(function (i) { present[i] = true; });
+    fresh.order.forEach(function (i) {
+      if (!present[i]) {
+        present[i] = true;
+        order.push(i);
+      }
+    });
+    var currentId = null;
+    if (existing.order.length) {
+      var oldIndex = Math.max(0, Math.min(existing.index, existing.order.length - 1));
+      var oldQuestion = bank.questions[existing.order[oldIndex]];
+      if (oldQuestion) currentId = oldQuestion.id;
+    }
+    existing.order = order;
+    if (currentId) {
+      var position = -1;
+      for (var i = 0; i < order.length; i++) {
+        if (bank.questions[order[i]].id === currentId) {
+          position = i;
+          break;
+        }
+      }
+      existing.index = position >= 0
+        ? position
+        : Math.max(0, Math.min(existing.index, order.length - 1));
+    } else {
+      existing.index = Math.max(0, Math.min(existing.index, Math.max(order.length - 1, 0)));
+    }
+    existing.chapter = chapter;
+    existing.mode = mode;
+    slot[bankId] = existing;
+    return existing;
+  }
+
   function getMainSession(bankId) {
     var s = state.sessions[bankId];
     var wrong = state.wrongSessions[bankId];
@@ -2319,22 +2382,13 @@
     var main = getMainSession(bankId);
     if (active === 'wrong') {
       var chapter = main.chapter || 0;
-      var ws = state.wrongSessions[bankId];
-      if (!sessionValid(ws, bankId) || ws.mode !== 'wrong' || ws.chapter !== chapter) {
-        ws = createSession(bankId, 'wrong', chapter);
-        state.wrongSessions[bankId] = ws;
-      }
+      var ws = syncSpecialSession(bankId, 'wrong', chapter);
       state.modes[bankId] = 'wrong';
       return ws;
     }
     if (active === 'starred' || active === 'slashed') {
       var specialChapter = main.chapter || 0;
-      var slot = active === 'starred' ? state.starSessions : state.slashSessions;
-      var special = slot[bankId];
-      if (!sessionValid(special, bankId) || special.mode !== active || special.chapter !== specialChapter) {
-        special = createSession(bankId, active, specialChapter);
-        slot[bankId] = special;
-      }
+      var special = syncSpecialSession(bankId, active, specialChapter);
       state.modes[bankId] = active;
       return special;
     }
@@ -3237,15 +3291,19 @@
       var mainNext = main.chapter === chapter ? main :
         createSession(bankId, main.mode === 'random' ? 'random' : 'seq', chapter, main.answers);
       state.sessions[bankId] = mainNext;
-      state.wrongSessions[bankId] = createSession(bankId, 'wrong', chapter);
       state.modes[bankId] = 'wrong';
+      syncSpecialSession(bankId, 'wrong', chapter);
     } else if (mode === 'starred' || mode === 'slashed') {
       var mainSpecial = getMainSession(bankId);
       var mainForSpecial = mainSpecial.chapter === chapter ? mainSpecial :
         createSession(bankId, mainSpecial.mode === 'random' ? 'random' : 'seq', chapter, mainSpecial.answers);
       state.sessions[bankId] = mainForSpecial;
-      var special = createSession(bankId, mode, chapter);
-      if (currentQid) {
+      var slot = specialStore(bankId, mode);
+      var prior = slot && slot[bankId];
+      var resume = sessionValid(prior, bankId) && prior.mode === mode &&
+        Number(prior.chapter) === chapter;
+      var special = syncSpecialSession(bankId, mode, chapter);
+      if (!resume && currentQid) {
         for (var si = 0; si < special.order.length; si++) {
           if (bank.questions[special.order[si]].id === currentQid) {
             special.index = si;
@@ -3253,7 +3311,6 @@
           }
         }
       }
-      storeSession(bankId, special);
       state.modes[bankId] = mode;
     } else {
       if (mode !== 'seq' && mode !== 'random') mode = 'seq';
@@ -3285,11 +3342,11 @@
     var nextMain = createSession(bankId, mainMode, chapter, main.answers);
     state.sessions[bankId] = nextMain;
     if (current.mode === 'wrong') {
-      state.wrongSessions[bankId] = createSession(bankId, 'wrong', chapter);
       state.modes[bankId] = 'wrong';
+      syncSpecialSession(bankId, 'wrong', chapter);
     } else if (current.mode === 'starred' || current.mode === 'slashed') {
-      storeSession(bankId, createSession(bankId, current.mode, chapter));
       state.modes[bankId] = current.mode;
+      syncSpecialSession(bankId, current.mode, chapter);
     } else {
       state.modes[bankId] = mainMode;
     }
@@ -3648,8 +3705,8 @@
     if (allDone) {
       var rate = Math.round(correctList.length / total * 100);
       var modeNote = s.mode === 'wrong'
-        ? '；错题已保留，可点「再来一轮」反复练习'
-        : (s.mode === 'starred' || s.mode === 'slashed' ? '；本轮记录独立，不影响正常练习' : '');
+        ? '；错题进度已保留，点「再来一轮」可重置本轮'
+        : (s.mode === 'starred' || s.mode === 'slashed' ? '；进度独立保存，点「再来一轮」可重置本轮' : '');
       els.doneText.textContent = '本轮完成：答对 ' + correctList.length + ' / ' + total + ' 题（' + rate + '%）' + modeNote;
     }
 
