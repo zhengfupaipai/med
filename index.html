@@ -309,10 +309,18 @@
     box-shadow: none;
   }
 
+  .bank-bar {
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+    margin: 0 0 10px;
+  }
   .banks {
     display: flex;
+    flex: 1 1 auto;
     gap: 8px;
-    margin: 0 0 10px;
+    min-width: 0;
+    margin: 0;
     padding: 8px;
     overflow-x: auto;
     border: 2px solid var(--glass-border);
@@ -327,6 +335,28 @@
     -ms-overflow-style: none;
   }
   .banks::-webkit-scrollbar { display: none; width: 0; height: 0; }
+  .bank-nav {
+    display: inline-flex;
+    flex: 0 0 34px;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 0;
+    border: 2px solid var(--glass-border);
+    border-radius: 8px;
+    background: var(--glass-panel);
+    color: var(--ink);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.35);
+    backdrop-filter: blur(var(--glass-blur)) saturate(1.35);
+    box-shadow: var(--glass-shadow-soft);
+  }
+  .bank-nav:hover:not(:disabled) { background: var(--panel-soft); color: var(--accent-strong); }
+  .bank-nav:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .bank-nav:disabled { opacity: .35; cursor: default; }
   .bank-tab {
     display: inline-flex;
     align-items: center;
@@ -1304,6 +1334,8 @@
     .brand h1 { font-size: 2rem; }
     .subtitle { font-size: .8rem; }
     .settings-menu > summary { width: 42px; height: 42px; }
+    .bank-bar { gap: 0; }
+    .bank-nav { display: none; }
     .banks { padding: 7px; gap: 6px; }
     .bank-tab { min-height: 36px; padding: 0 10px; font-size: .8rem; }
     .bank-tab em { font-size: .64rem; }
@@ -1519,6 +1551,7 @@
 
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .banks,
+    .bank-nav,
     .chapter-bar,
     .stat-card,
     .modes,
@@ -1532,6 +1565,7 @@
 
   @media (prefers-reduced-transparency: reduce) {
     .banks,
+    .bank-nav,
     .chapter-bar,
     .stat-card,
     .modes,
@@ -1597,7 +1631,11 @@
     </details>
   </header>
 
-  <section class="banks" id="bankTabs" aria-label="题库选择"></section>
+  <div class="bank-bar">
+    <button type="button" class="bank-nav" id="bankPrev" aria-label="向前切换题库" title="向前切换题库">‹</button>
+    <section class="banks" id="bankTabs" aria-label="题库选择"></section>
+    <button type="button" class="bank-nav" id="bankNext" aria-label="向后切换题库" title="向后切换题库">›</button>
+  </div>
 
   <section class="chapter-bar">
     <label for="chapterSelect">章节</label>
@@ -1832,6 +1870,8 @@
 
   var els = {
     bankTabs: document.getElementById('bankTabs'),
+    bankPrev: document.getElementById('bankPrev'),
+    bankNext: document.getElementById('bankNext'),
     chapterSelect: document.getElementById('chapterSelect'),
     autoNextToggle: document.getElementById('autoNextToggle'),
     modeButtons: document.getElementById('modeButtons'),
@@ -3384,20 +3424,39 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  function updateBankNav() {
+    if (!els.bankPrev || !els.bankNext) return;
+    var max = els.bankTabs.scrollWidth - els.bankTabs.clientWidth;
+    els.bankPrev.disabled = els.bankTabs.scrollLeft <= 1;
+    els.bankNext.disabled = max <= 1 || els.bankTabs.scrollLeft >= max - 1;
+  }
+
+  function scrollBanks(dir) {
+    var amount = Math.max(180, Math.round(els.bankTabs.clientWidth * 0.7));
+    var max = Math.max(0, els.bankTabs.scrollWidth - els.bankTabs.clientWidth);
+    els.bankTabs.scrollLeft = Math.max(0, Math.min(max, els.bankTabs.scrollLeft + dir * amount));
+    updateBankNav();
+  }
+
   function ensureActiveBankVisible() {
     var active = els.bankTabs.querySelector('.bank-tab.active');
-    if (!active) return;
+    if (!active) {
+      updateBankNav();
+      return;
+    }
     var strip = els.bankTabs.getBoundingClientRect();
     var tab = active.getBoundingClientRect();
     var delta = 0;
     if (tab.left < strip.left) delta = tab.left - strip.left - 8;
     else if (tab.right > strip.right) delta = tab.right - strip.right + 8;
-    if (!delta) return;
-    var target = Math.max(0, Math.min(
-      els.bankTabs.scrollWidth - els.bankTabs.clientWidth,
-      els.bankTabs.scrollLeft + delta
-    ));
-    els.bankTabs.scrollLeft = target;
+    if (delta) {
+      var target = Math.max(0, Math.min(
+        els.bankTabs.scrollWidth - els.bankTabs.clientWidth,
+        els.bankTabs.scrollLeft + delta
+      ));
+      els.bankTabs.scrollLeft = target;
+    }
+    updateBankNav();
   }
 
   function renderBanks() {
@@ -3444,6 +3503,7 @@
       els.bankTabs.appendChild(btn);
     });
     els.bankTabs.scrollLeft = scrollLeft;
+    updateBankNav();
   }
 
   function renderEmpty(title, desc, showAction) {
@@ -3720,6 +3780,10 @@
     if (qlistOpen) renderQuestionList();
     if (answerCardOpen) renderAnswerCard();
   }
+
+  els.bankPrev.addEventListener('click', function () { scrollBanks(-1); });
+  els.bankNext.addEventListener('click', function () { scrollBanks(1); });
+  els.bankTabs.addEventListener('scroll', updateBankNav, { passive: true });
 
   els.bankTabs.addEventListener('wheel', function (e) {
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
