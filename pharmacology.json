@@ -27,6 +27,11 @@
         "id": 5,
         "name": "中枢",
         "title": "第5章 中枢"
+      },
+      {
+        "id": 6,
+        "name": "中枢作业2",
+        "title": "第6章 中枢作业2"
       }
     ]
   },
@@ -59,6 +64,11 @@
         "id": 5,
         "name": "中枢",
         "title": "第5章 中枢"
+      },
+      {
+        "id": 6,
+        "name": "中枢作业2",
+        "title": "第6章 中枢作业2"
       }
     ],
     "questions": [
@@ -55560,11 +55570,11 @@
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0330",
+        "id": "pharmacology-ch6-0001",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 330,
+        "number": 1,
         "question": "抗精神失常作用",
         "options": [
           {
@@ -55591,19 +55601,19 @@
           "阻断中脑-边缘叶和中脑-皮质通路的多巴胺受体"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0331",
+        "id": "pharmacology-ch6-0002",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 331,
+        "number": 2,
         "question": "躁狂症",
         "options": [
           {
@@ -55630,19 +55640,19 @@
           "碳酸锂"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0332",
+        "id": "pharmacology-ch6-0003",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 332,
+        "number": 3,
         "question": "吗啡不宜用于慢性钝痛的主要理由是",
         "options": [
           {
@@ -55669,19 +55679,19 @@
           "易成瘾"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0333",
+        "id": "pharmacology-ch6-0004",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 333,
+        "number": 4,
         "question": "吗啡兴奋延髓催吐化学感受区，产生",
         "options": [
           {
@@ -55708,19 +55718,19 @@
           "恶心、呕吐"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0334",
+        "id": "pharmacology-ch6-0005",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 334,
+        "number": 5,
         "question": "丁卡因不用于浸润麻醉，主要是因为",
         "options": [
           {
@@ -55747,19 +55757,19 @@
           "脂溶性高"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0335",
+        "id": "pharmacology-ch6-0006",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 335,
+        "number": 6,
         "question": "治疗月经痛可选用药",
         "options": [
           {
@@ -55786,19 +55796,19 @@
           "对乙酰氨基酚"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0336",
+        "id": "pharmacology-ch6-0007",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 336,
+        "number": 7,
         "question": "吩噻类抗精神失常药中降压作用最强的是",
         "options": [
           {
@@ -55825,19 +55835,19 @@
           "氯丙嗪"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0337",
+        "id": "pharmacology-ch6-0008",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 337,
+        "number": 8,
         "question": "小剂量氯丙嗪镇吐作用部位是",
         "options": [
           {
@@ -55864,19 +55874,19 @@
           "延脑催吐化学感受区"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0338",
+        "id": "pharmacology-ch6-0009",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 338,
+        "number": 9,
         "question": "吗啡镇咳的主要作用部位是",
         "options": [
           {
@@ -55903,19 +55913,19 @@
           "延脑孤束核"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0339",
+        "id": "pharmacology-ch6-0010",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 339,
+        "number": 10,
         "question": "局麻药对神经纤维的作用是",
         "options": [
           {
@@ -55942,19 +55952,19 @@
           "阻滞Na+内流"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0340",
+        "id": "pharmacology-ch6-0011",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 340,
+        "number": 11,
         "question": "卡马西平对下列哪种疾病无效",
         "options": [
           {
@@ -55981,19 +55991,19 @@
           "癫痫持续状态"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0341",
+        "id": "pharmacology-ch6-0012",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 341,
+        "number": 12,
         "question": "预防心肌梗塞可用",
         "options": [
           {
@@ -56020,19 +56030,19 @@
           "阿司匹林"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0342",
+        "id": "pharmacology-ch6-0013",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 342,
+        "number": 13,
         "question": "引起患者对巴比妥类药物产生依赖性的主要原因是",
         "options": [
           {
@@ -56059,19 +56069,19 @@
           "停药后快动眼睡眠时间反跳性延长，引起睡眠障碍"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0343",
+        "id": "pharmacology-ch6-0014",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 343,
+        "number": 14,
         "question": "成瘾性最小的镇痛药",
         "options": [
           {
@@ -56098,19 +56108,19 @@
           "喷他佐辛"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0344",
+        "id": "pharmacology-ch6-0015",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 344,
+        "number": 15,
         "question": "治疗子痫的药物",
         "options": [
           {
@@ -56137,19 +56147,19 @@
           "硫酸镁"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0345",
+        "id": "pharmacology-ch6-0016",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 345,
+        "number": 16,
         "question": "吩噻嗪类抗精神失常药中锥体外系反应最轻的是",
         "options": [
           {
@@ -56176,19 +56186,19 @@
           "硫利达嗪"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0346",
+        "id": "pharmacology-ch6-0017",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 346,
+        "number": 17,
         "question": "下列哪一项不是苯二氮卓类与巴比妥类共同的特点",
         "options": [
           {
@@ -56215,19 +56225,19 @@
           "剂量加大都有麻醉作用"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0347",
+        "id": "pharmacology-ch6-0018",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 347,
+        "number": 18,
         "question": "下列对胃肠道的刺激性最大的药是",
         "options": [
           {
@@ -56254,19 +56264,19 @@
           "阿司匹林"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0348",
+        "id": "pharmacology-ch6-0019",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 348,
+        "number": 19,
         "question": "关于吗啡作用的叙述，哪项是错误的",
         "options": [
           {
@@ -56293,19 +56303,19 @@
           "治疗支气管哮喘"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0349",
+        "id": "pharmacology-ch6-0020",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 349,
+        "number": 20,
         "question": "下列哪项是吗啡的作用",
         "options": [
           {
@@ -56332,19 +56342,19 @@
           "止泻"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0350",
+        "id": "pharmacology-ch6-0021",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 350,
+        "number": 21,
         "question": "长期应用氯丙嗪治疗精神失常时，最常见的不良反应是",
         "options": [
           {
@@ -56371,19 +56381,19 @@
           "锥体外系反应"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0351",
+        "id": "pharmacology-ch6-0022",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 351,
+        "number": 22,
         "question": "下列哪种药物不是镇静催眠药",
         "options": [
           {
@@ -56410,19 +56420,19 @@
           "卡马西平"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0352",
+        "id": "pharmacology-ch6-0023",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 352,
+        "number": 23,
         "question": "长期应用氯丙嗪最常见的不良反应是",
         "options": [
           {
@@ -56449,19 +56459,19 @@
           "锥体外系反应"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0353",
+        "id": "pharmacology-ch6-0024",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 353,
+        "number": 24,
         "question": "吗啡禁用于",
         "options": [
           {
@@ -56488,19 +56498,19 @@
           "分娩止痛"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0354",
+        "id": "pharmacology-ch6-0025",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 354,
+        "number": 25,
         "question": "可对抗氯丙嗪降压反应的药物是",
         "options": [
           {
@@ -56527,19 +56537,19 @@
           "去甲肾上腺素"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0355",
+        "id": "pharmacology-ch6-0026",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 355,
+        "number": 26,
         "question": "以下关于局麻药叙述正确的是",
         "options": [
           {
@@ -56566,19 +56576,19 @@
           "局麻作用是一种局部作用"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0356",
+        "id": "pharmacology-ch6-0027",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 356,
+        "number": 27,
         "question": "禁止与左旋多巴合用的药物是",
         "options": [
           {
@@ -56605,19 +56615,19 @@
           "维生素B6"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0357",
+        "id": "pharmacology-ch6-0028",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 357,
+        "number": 28,
         "question": "吗啡的中枢药理作用有",
         "options": [
           {
@@ -56644,19 +56654,19 @@
           "镇痛、镇静、抑制呼吸、镇咳"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0358",
+        "id": "pharmacology-ch6-0029",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 358,
+        "number": 29,
         "question": "局麻药的作用机理是",
         "options": [
           {
@@ -56683,19 +56693,19 @@
           "阻断钠离子内流"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0359",
+        "id": "pharmacology-ch6-0030",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 359,
+        "number": 30,
         "question": "治疗癫痫小发作首选药物是",
         "options": [
           {
@@ -56722,19 +56732,19 @@
           "乙琥胺"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0360",
+        "id": "pharmacology-ch6-0031",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 360,
+        "number": 31,
         "question": "氯丙嗪抗精神病作用的主要机制是",
         "options": [
           {
@@ -56761,19 +56771,19 @@
           "阻断中脑-边缘系统和中脑-皮层系统的D2样受体"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0361",
+        "id": "pharmacology-ch6-0032",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 361,
+        "number": 32,
         "question": "以下药物对胃的刺激性较大的是",
         "options": [
           {
@@ -56800,19 +56810,19 @@
           "水合氯醛"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0362",
+        "id": "pharmacology-ch6-0033",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 362,
+        "number": 33,
         "question": "吗啡不能用于慢性钝痛，其主要原因是",
         "options": [
           {
@@ -56839,19 +56849,19 @@
           "连续反复应用易成瘾"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0363",
+        "id": "pharmacology-ch6-0034",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 363,
+        "number": 34,
         "question": "丙咪嗪抗抑郁症的作用机理是",
         "options": [
           {
@@ -56878,19 +56888,19 @@
           "可能因抑制突触前膜去甲肾上腺素和5-HT再摄取"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0364",
+        "id": "pharmacology-ch6-0035",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 364,
+        "number": 35,
         "question": "下列哪个部位的阿片受体与情绪、精神活动有关",
         "options": [
           {
@@ -56917,19 +56927,19 @@
           "边缘系统及蓝斑核"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0365",
+        "id": "pharmacology-ch6-0036",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 365,
+        "number": 36,
         "question": "治疗震颤麻痹时，左旋多巴与下列哪一种药合用疗效增加",
         "options": [
           {
@@ -56956,19 +56966,19 @@
           "金刚烷胺"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0366",
+        "id": "pharmacology-ch6-0037",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 366,
+        "number": 37,
         "question": "属苯二氮卓类的药物是",
         "options": [
           {
@@ -56995,19 +57005,19 @@
           "三唑仑"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0367",
+        "id": "pharmacology-ch6-0038",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 367,
+        "number": 38,
         "question": "下列巴比妥类药物中起效最快的是",
         "options": [
           {
@@ -57034,19 +57044,19 @@
           "硫喷妥钠"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0368",
+        "id": "pharmacology-ch6-0039",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 368,
+        "number": 39,
         "question": "地西泮发挥中枢抑制作用的机制是",
         "options": [
           {
@@ -57073,19 +57083,19 @@
           "增强γ-氨基丁酸能神经功能"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0369",
+        "id": "pharmacology-ch6-0040",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 369,
+        "number": 40,
         "question": "小剂量氯丙嗪镇吐作用的主要作用部位是",
         "options": [
           {
@@ -57112,19 +57122,19 @@
           "延脑催吐化学感受区"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0370",
+        "id": "pharmacology-ch6-0041",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 370,
+        "number": 41,
         "question": "氯丙嗪使下列哪种激素释放增加",
         "options": [
           {
@@ -57151,19 +57161,19 @@
           "催乳素"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0371",
+        "id": "pharmacology-ch6-0042",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 371,
+        "number": 42,
         "question": "吗啡的缩瞳作用可能与激动下列哪个部位的阿片受体有关",
         "options": [
           {
@@ -57190,19 +57200,19 @@
           "中脑盖前核"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0372",
+        "id": "pharmacology-ch6-0043",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 372,
+        "number": 43,
         "question": "吗啡急性中毒时，最主要的特征是",
         "options": [
           {
@@ -57229,19 +57239,19 @@
           "瞳孔缩小"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0373",
+        "id": "pharmacology-ch6-0044",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 373,
+        "number": 44,
         "question": "用药前必须做皮肤过敏试验的局麻药是",
         "options": [
           {
@@ -57268,19 +57278,19 @@
           "普鲁卡因"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0374",
+        "id": "pharmacology-ch6-0045",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 374,
+        "number": 45,
         "question": "吗啡中毒首选",
         "options": [
           {
@@ -57307,19 +57317,19 @@
           "纳洛酮"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0375",
+        "id": "pharmacology-ch6-0046",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 375,
+        "number": 46,
         "question": "氯丙嗪抗精神分裂症的主要机理是",
         "options": [
           {
@@ -57346,19 +57356,19 @@
           "阻断中脑－边缘系统和中脑－皮质通路多巴胺受体"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0376",
+        "id": "pharmacology-ch6-0047",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 376,
+        "number": 47,
         "question": "阿司匹林哪组作用与相应机制不符",
         "options": [
           {
@@ -57385,19 +57395,19 @@
           "镇痛作用主要是抑制中枢PG合成"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0377",
+        "id": "pharmacology-ch6-0048",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 377,
+        "number": 48,
         "question": "非甾体抗炎药镇痛作用的主要作用部位是",
         "options": [
           {
@@ -57424,19 +57434,19 @@
           "外周病变部位"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0378",
+        "id": "pharmacology-ch6-0049",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 378,
+        "number": 49,
         "question": "氯丙嗪不具备下列哪一种作用",
         "options": [
           {
@@ -57463,19 +57473,19 @@
           "α受体激动作用"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       },
       {
-        "id": "pharmacology-ch5-0379",
+        "id": "pharmacology-ch6-0050",
         "volume": 1,
         "type": "single",
         "typeLabel": "单选题",
-        "number": 379,
+        "number": 50,
         "question": "下列关于左旋多巴的叙述，正确的是",
         "options": [
           {
@@ -57502,10 +57512,10 @@
           "与金刚烷胺合用于震颤麻痹有协同作用"
         ],
         "topic": "药理学",
-        "category": "中枢作业2",
-        "chapter": 5,
-        "chapterName": "中枢",
-        "chapterTitle": "第5章 中枢",
+        "category": "",
+        "chapter": 6,
+        "chapterName": "中枢作业2",
+        "chapterTitle": "第6章 中枢作业2",
         "score": 1,
         "analysis": ""
       }

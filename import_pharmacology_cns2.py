@@ -27,10 +27,10 @@ DATA_JS = BASE / "data.js"
 OUT_JSON = BASE / "pharmacology.json"
 DEFAULT_DOCX = Path(r"C:\Users\Zhengfupaipai\Desktop\webuse\out\中枢作业2_题目与答案.docx")
 BANK_ID = "pharmacology"
-CHAPTER_ID = 5
-CHAPTER_NAME = "中枢"
-CHAPTER_TITLE = "第5章 中枢"
-CATEGORY = "中枢作业2"
+CHAPTER_ID = 6
+CHAPTER_NAME = "中枢作业2"
+CHAPTER_TITLE = "第6章 中枢作业2"
+CATEGORY = ""
 
 
 def parse_docx(path):
@@ -189,12 +189,25 @@ def main():
         print("dry run; re-run with --apply to write")
         return 0
 
+    if not any(c.get("id") == CHAPTER_ID for c in bank.get("chapters", [])):
+        bank.setdefault("chapters", []).append({
+            "id": CHAPTER_ID,
+            "name": CHAPTER_NAME,
+            "title": CHAPTER_TITLE,
+        })
     bank["questions"].extend(new_questions)
     bank["count"] = len(bank["questions"])
     save_banks(banks)
 
     if OUT_JSON.exists():
         src = json.loads(OUT_JSON.read_text(encoding="utf-8"))
+        if not any(c.get("id") == CHAPTER_ID for c in src["bank"].get("chapters", [])):
+            src["bank"].setdefault("chapters", []).append({
+                "id": CHAPTER_ID,
+                "name": CHAPTER_NAME,
+                "title": CHAPTER_TITLE,
+            })
+            src["meta"]["chapters"] = src["bank"]["chapters"]
         src["bank"]["questions"].extend(new_questions)
         src["bank"]["count"] = len(src["bank"]["questions"])
         src["meta"]["questionCount"] = len(src["bank"]["questions"])

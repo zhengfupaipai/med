@@ -280,7 +280,7 @@ def generate_one(question, key, args):
 def run_generate(args):
     key = read_key()
     _, bank = load_bank()
-    questions = [q for q in bank.get("questions", []) if q.get("chapter") == 5 and int(q.get("number", 0)) >= 330]
+    questions = [q for q in bank.get("questions", []) if q.get("chapter") == 6 and 1 <= int(q.get("number", 0)) <= 50]
     progress = load_progress()
     progress["model"] = args.model
     results = progress["results"]
@@ -365,7 +365,7 @@ def run_generate(args):
 
 def show_status(args):
     _, bank = load_bank()
-    questions = [q for q in bank.get("questions", []) if q.get("chapter") == 5 and int(q.get("number", 0)) >= 330]
+    questions = [q for q in bank.get("questions", []) if q.get("chapter") == 6 and 1 <= int(q.get("number", 0)) <= 50]
     progress = load_progress()
     results = progress.get("results", {})
     done = [q for q in questions if results.get(q["id"])]
@@ -400,7 +400,7 @@ def apply_results(args):
         raise SystemExit("no generated analyses yet")
     applied = 0
     skipped = []
-    for question in [q for q in bank.get("questions", []) if q.get("chapter") == 5 and int(q.get("number", 0)) >= 330]:
+    for question in [q for q in bank.get("questions", []) if q.get("chapter") == 6 and 1 <= int(q.get("number", 0)) <= 50]:
         text = results.get(question["id"])
         if not text:
             continue
