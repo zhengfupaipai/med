@@ -69,7 +69,7 @@
   }
   button { font: inherit; }
   .app {
-    width: min(980px, 100%);
+    width: min(1120px, 100%);
     margin: 0 auto;
     padding: 16px 14px calc(24px + env(safe-area-inset-bottom, 0px));
   }
@@ -258,6 +258,7 @@
     box-shadow: var(--shadow);
     -webkit-backdrop-filter: blur(16px) saturate(1.1);
     backdrop-filter: blur(16px) saturate(1.1);
+    touch-action: pan-y;
   }
   .image-frame {
     display: grid;
@@ -273,9 +274,12 @@
     width: auto;
     max-width: 100%;
     height: auto;
-    max-height: min(42vh, 560px);
+    max-height: min(72vh, 760px);
     object-fit: contain;
     cursor: zoom-in;
+    -webkit-user-drag: none;
+    user-select: none;
+    -webkit-user-select: none;
   }
   .prompt {
     margin: 13px 2px 11px;
@@ -558,7 +562,7 @@
     </div>
   </main>
 
-  <p class="foot-hint">点击图片可放大 · 键盘 A–D / 1–4 选择，← → 切换题目 · 支持错题、收藏、斩题与背题</p>
+  <p class="foot-hint">点击图片可放大 · 左右滑动或 ← → 切换题目 · 键盘 A–D / 1–4 选择 · 支持错题、收藏、斩题与背题</p>
 </div>
 
 <div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-label="查看大图">
@@ -885,6 +889,7 @@
         state.chapter = chapter;
         saveState();
         render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       });
       els.chapterTabs.appendChild(btn);
     });
@@ -1002,7 +1007,6 @@
 
     if (!ctx) {
       showEmptyState();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
 
@@ -1051,8 +1055,6 @@
             : '；点「再来一轮」可重新开始本轮'));
       els.doneText.textContent = '本轮完成：正确 ' + stats.correct + ' / ' + total + ' 题（' + rate + '%）' + note;
     }
-
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function choose(q, key) {
@@ -1073,6 +1075,14 @@
     }
   }
 
+  function restoreScroll(y) {
+    window.scrollTo(0, y);
+    if (window.requestAnimationFrame) {
+      requestAnimationFrame(function () { window.scrollTo(0, y); });
+    }
+    setTimeout(function () { window.scrollTo(0, y); }, 40);
+  }
+
   function move(delta) {
     clearAutoNext();
     var ctx = currentQuestion();
@@ -1080,9 +1090,11 @@
     var s = ctx.session;
     var next = s.index + delta;
     if (next < 0 || next >= s.order.length) return;
+    var scrollY = window.scrollY || window.pageYOffset || 0;
     s.index = next;
     saveState();
     render();
+    restoreScroll(scrollY);
   }
 
   function switchMode(mode) {
@@ -1091,6 +1103,7 @@
     state.mode = mode;
     saveState();
     render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function toggleMemorize() {
@@ -1137,6 +1150,7 @@
     state.sessions[sessionKey(chapter, state.mode)] = createSession(chapter, state.mode);
     saveState();
     render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function openViewer() {
@@ -1195,37 +1209,76 @@
     try { localStorage.setItem(LS_KEY + '-theme', next); } catch (e) {}
   });
 
+  var swipeStart = null;
+  var swipeSuppressClick = false;
+  var swipeSurface = document.querySelector('main.card');
+  if (swipeSurface) {
+    swipeSurface.addEventListener('pointerdown', function (e) {
+      if (!e.isPrimary || e.pointerType === 'mouse') return;
+      swipeSuppressClick = false;
+      if (e.target && e.target.closest &&
+          e.target.closest('input, select, textarea, label')) return;
+      swipeStart = { x: e.clientX, y: e.clientY, time: Date.now(), pointerId: e.pointerId };
+    });
+    swipeSurface.addEventListener('pointerup', function (e) {
+      if (!swipeStart || !e.isPrimary || e.pointerId !== swipeStart.pointerId) {
+        swipeStart = null;
+        return;
+      }
+      var dx = e.clientX - swipeStart.x;
+      var dy = e.clientY - swipeStart.y;
+      var elapsed = Date.now() - swipeStart.time;
+      swipeStart = null;
+      if (elapsed > 700 || Math.abs(dx) < 64 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+      var ctx = currentQuestion();
+      if (!ctx) return;
+      var next = ctx.session.index + (dx < 0 ? 1 : -1);
+      if (next < 0 || next >= ctx.session.order.length) return;
+      swipeSuppressClick = true;
+      setTimeout(function () { swipeSuppressClick = false; }, 400);
+      move(dx < 0 ? 1 : -1);
+    });
+    swipeSurface.addEventListener('pointercancel', function () { swipeStart = null; });
+  }
+  document.addEventListener('click', function (e) {
+    if (!swipeSuppressClick) return;
+    swipeSuppressClick = false;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
+
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
       if (!els.viewer.hidden) closeViewer();
       return;
     }
-    if (!els.viewer.hidden) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!els.viewer.hidden) return;
     var tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
-    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    if (tag === 'input' || tag === 'textarea') return;
+    var isSideArrow = e.key === 'ArrowLeft' || e.key === 'ArrowRight';
+    if (tag === 'select' && !isSideArrow) return;
     var ctx = currentQuestion();
     if (!ctx) return;
+    var q = ctx.q;
+    var s = ctx.session;
     if (e.key === 'ArrowLeft') { e.preventDefault(); move(-1); return; }
     if (e.key === 'ArrowRight') { e.preventDefault(); move(1); return; }
     if (e.key === 'Enter') {
-      if (isMemorize() || ctx.session.answers[ctx.q.id] !== undefined) {
-        e.preventDefault();
-        move(1);
-      }
+      if (isMemorize() || s.answers[q.id] !== undefined) { e.preventDefault(); move(1); }
       return;
     }
-    if (isMemorize() || ctx.session.answers[ctx.q.id] !== undefined) return;
-    var letter = '';
-    if (e.key.length === 1) {
-      var c = e.key.toUpperCase();
-      if (c >= 'A' && c <= 'D') letter = c;
-      if (c >= '1' && c <= '4') letter = String.fromCharCode(64 + Number(c));
+    if (isMemorize() || s.answers[q.id] !== undefined) return;
+    var letter = e.key.toUpperCase();
+    if (/^[A-Z]$/.test(letter)) {
+      var match = q.options.filter(function (o) { return o.key === letter; })[0];
+      if (match) { e.preventDefault(); choose(q, match.key); }
+      return;
     }
-    if (!letter) return;
-    e.preventDefault();
-    var option = ctx.q.options.filter(function (o) { return o.key === letter; })[0];
-    if (option) choose(ctx.q, option.key);
+    if (/^[1-9]$/.test(e.key)) {
+      var opt = q.options[Number(e.key) - 1];
+      if (opt) { e.preventDefault(); choose(q, opt.key); }
+    }
   });
 
   applyTheme();
