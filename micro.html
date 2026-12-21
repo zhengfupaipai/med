@@ -69,7 +69,7 @@
   }
   button { font: inherit; }
   .app {
-    width: min(1120px, 100%);
+    width: min(1200px, 100%);
     margin: 0 auto;
     padding: 16px 14px calc(24px + env(safe-area-inset-bottom, 0px));
   }
@@ -274,7 +274,7 @@
     width: auto;
     max-width: 100%;
     height: auto;
-    max-height: min(72vh, 760px);
+    max-height: min(42vh, 560px);
     object-fit: contain;
     cursor: zoom-in;
     -webkit-user-drag: none;
@@ -478,6 +478,24 @@
     box-shadow: 0 30px 90px -20px rgba(0, 0, 0, .8);
   }
   body.viewer-open { overflow: hidden; }
+  .question-layout { display: block; }
+  .answer-pane { min-width: 0; }
+
+  @media (min-width: 900px) {
+    .card { padding: 16px; }
+    .question-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+      gap: 18px;
+      align-items: start;
+    }
+    .image-pane,
+    .answer-pane { min-width: 0; }
+    .image-frame { min-height: 0; }
+    .image-frame img { max-height: min(74vh, 780px); }
+    .prompt { margin: 2px 2px 12px; font-size: 1.16rem; }
+  }
+
   @media (max-width: 560px) {
     .app { padding: 10px 10px calc(18px + env(safe-area-inset-bottom, 0px)); }
     .topbar { gap: 9px; padding-bottom: 10px; }
@@ -546,18 +564,24 @@
       <button type="button" class="primary" id="emptyAction">去顺序练习</button>
     </div>
     <div id="quizBody">
-      <div class="image-frame">
-        <img id="qImage" alt="" decoding="async" title="点击图片放大">
-      </div>
-      <div class="prompt" id="prompt"></div>
-      <div class="options" id="options"></div>
-      <div class="feedback" id="feedback" hidden></div>
-      <div class="actions">
-        <button type="button" class="ghost" id="prevBtn">上一题</button>
-        <button type="button" class="ghost" id="starBtn" aria-pressed="false">☆ 收藏</button>
-        <button type="button" class="ghost" id="slashBtn" aria-pressed="false">斩题</button>
-        <button type="button" class="primary next" id="nextBtn">下一题</button>
-        <button type="button" class="ghost reset" id="resetBtn">重新开始</button>
+      <div class="question-layout">
+        <div class="image-pane">
+          <div class="image-frame">
+            <img id="qImage" alt="" decoding="async" title="点击图片放大">
+          </div>
+        </div>
+        <div class="answer-pane">
+          <div class="prompt" id="prompt"></div>
+          <div class="options" id="options"></div>
+          <div class="feedback" id="feedback" hidden></div>
+          <div class="actions">
+            <button type="button" class="ghost" id="prevBtn">上一题</button>
+            <button type="button" class="ghost" id="starBtn" aria-pressed="false">☆ 收藏</button>
+            <button type="button" class="ghost" id="slashBtn" aria-pressed="false">斩题</button>
+            <button type="button" class="primary next" id="nextBtn">下一题</button>
+            <button type="button" class="ghost reset" id="resetBtn">重新开始</button>
+          </div>
+        </div>
       </div>
     </div>
   </main>
