@@ -825,7 +825,7 @@
     font-size: .86rem;
     font-weight: 400;
     line-height: 1.7;
-    white-space: pre-wrap;
+    white-space: pre-line;
     overflow-wrap: anywhere;
   }
   .ai-row {
@@ -3736,7 +3736,17 @@
     if (aiText) {
       var analysisEl = document.createElement('div');
       analysisEl.className = 'analysis';
-      analysisEl.textContent = aiText;
+      var cleanLines = String(aiText).replace(/\r\n?/g, '\n').split('\n').map(function (line) {
+        return line.replace(/[ \t\u00a0\u3000]+/g, ' ').replace(/\u200b|\ufeff/g, '').trim();
+      }).filter(function (line, idx, arr) {
+        return line !== '' || arr[idx - 1] !== '';
+      });
+      var cleanText = cleanLines.join('\n')
+        .replace(/\n{2,}(核心考点|解析)/g, '\n$1')
+        .replace(/\n+(选项分析[：:])/g, '\n\n$1')
+        .replace(/\n+(易混点[：:])/g, '\n\n$1')
+        .replace(/(选项分析[：:])\n{2,}/g, '$1\n');
+      analysisEl.textContent = cleanText.trim();
       els.feedback.appendChild(analysisEl);
     }
     if (reveal) {
