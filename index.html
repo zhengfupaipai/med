@@ -3471,11 +3471,10 @@
       var microName = document.createElement('b');
       microName.textContent = '标本识图';
       var microCount = document.createElement('em');
-      var microGross = microBank.questions.filter(function (q) { return Number(q.chapter) === 1; }).length;
-      microCount.textContent = (microGross || microBank.questions.length) + ' 题';
+      microCount.textContent = microBank.questions.length + ' 题';
       microBtn.appendChild(microName);
       microBtn.appendChild(microCount);
-      microBtn.title = '显微形态学 · 大体标本识图';
+      microBtn.title = '显微形态学 · 大体 / 切片标本识图';
       microBtn.addEventListener('click', function () {
         window.location.href = './micro.html';
       });

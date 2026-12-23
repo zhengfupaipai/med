@@ -28,7 +28,7 @@
   ],
   "shortcuts": [
     {
-      "name": "显微形态学 · 大体标本识图",
+      "name": "显微形态学 · 标本识图",
       "short_name": "标本识图",
       "url": "./micro.html",
       "icons": [
