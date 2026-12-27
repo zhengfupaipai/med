@@ -1,4 +1,4 @@
-const CACHE = 'patho-quiz-v33';
+const CACHE = 'patho-quiz-v34';
 const ASSETS = [
   './',
   './index.html',

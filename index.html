@@ -525,9 +525,11 @@
   }
   .modes {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(7, minmax(0, 1fr));
     gap: 4px;
-    width: min(100%, 480px);
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 680px;
     padding: 4px;
     border: 1px solid var(--glass-border);
     border-radius: 8px;
@@ -1519,6 +1521,20 @@
     .mobile-dock .pos { font-size: .72rem; }
   }
 
+  @media (max-width: 720px) {
+    .modes { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: none; }
+    .modes #btnMemorize { grid-column: span 2; }
+  }
+
+  @media (max-width: 480px) {
+    .modes { gap: 3px; padding: 3px; }
+    .modes button { font-size: .8rem; }
+  }
+
+  @media (max-width: 350px) {
+    .modes button { font-size: .72rem; }
+  }
+
   .chapter-bar,
   .stat-card,
   .modes { position: relative; }
@@ -1652,14 +1668,15 @@
     <div class="stat-card"><small>总题数</small><span id="statTotal">0</span></div>
     <div class="stat-card"><small>已完成</small><span id="statAnswered">0</span></div>
     <div class="stat-card"><small>正确率</small><span id="statRate">—</span></div>
-    <div class="stat-card"><small>错题</small><span id="statWrong">0</span></div>
+    <div class="stat-card"><small>历史错题</small><span id="statWrong">0</span></div>
   </section>
 
   <section class="toolbar">
     <div class="modes" id="modeButtons">
       <button type="button" data-mode="seq" title="顺序练习">顺序</button>
       <button type="button" data-mode="random" title="随机练习">随机</button>
-      <button type="button" data-mode="wrong" title="错题本（自动保留进度）">错题</button>
+      <button type="button" data-mode="wrong" title="历史错题：错题本累计收录的错题（自动保留进度）">历史错题</button>
+      <button type="button" data-mode="liveWrong" title="实时错题：本章节当前做题进度中答错的题目，清空章节进度时同步清空">实时错题</button>
       <button type="button" data-mode="starred" title="收藏（自动保留进度）">收藏</button>
       <button type="button" data-mode="slashed" title="斩题库">斩题</button>
       <button type="button" id="btnMemorize" class="memorize-toggle" aria-pressed="false" title="背题模式">背题</button>
@@ -1973,6 +1990,7 @@
   if (!state.wrongSessions || typeof state.wrongSessions !== 'object') state.wrongSessions = {};
   if (!state.starSessions || typeof state.starSessions !== 'object') state.starSessions = {};
   if (!state.slashSessions || typeof state.slashSessions !== 'object') state.slashSessions = {};
+  if (!state.liveWrongSessions || typeof state.liveWrongSessions !== 'object') state.liveWrongSessions = {};
   if (!state.modes || typeof state.modes !== 'object') state.modes = {};
   Object.keys(state.sessions).forEach(function (bankId) {
     var saved = state.sessions[bankId];
@@ -2311,6 +2329,8 @@
       var set = {};
       (wrongs[bankId] || []).forEach(function (id) { set[id] = true; });
       order = order.filter(function (i) { return set[bank.questions[i].id]; });
+    } else if (mode === 'liveWrong') {
+      order = order.filter(function (i) { return isLiveWrongQuestion(bankId, bank.questions[i]); });
     }
     return {
       mode: mode || 'seq',
@@ -2332,9 +2352,18 @@
 
   function specialStore(bankId, mode) {
     if (mode === 'wrong') return state.wrongSessions;
+    if (mode === 'liveWrong') return state.liveWrongSessions;
     if (mode === 'starred') return state.starSessions;
     if (mode === 'slashed') return state.slashSessions;
     return null;
+  }
+
+  // 实时错题池直接来自主练习（顺序/随机共用）的章节作答记录，清空本章节作答即同步清空
+  function isLiveWrongQuestion(bankId, q) {
+    var main = state.sessions[bankId];
+    var answers = main && main.answers && typeof main.answers === 'object' ? main.answers : {};
+    var answer = answers[q.id];
+    return answer !== undefined && !isCorrect(q, answer);
   }
 
   function syncSpecialSession(bankId, mode, chapter) {
@@ -2412,22 +2441,16 @@
   }
 
   function getSession(bankId, mode) {
-    if (mode === 'seq' || mode === 'random' || mode === 'wrong' || mode === 'starred' || mode === 'slashed') {
+    if (mode === 'seq' || mode === 'random' || mode === 'wrong' || mode === 'liveWrong' || mode === 'starred' || mode === 'slashed') {
       state.modes[bankId] = mode;
     }
     var active = state.modes[bankId];
-    if (active !== 'seq' && active !== 'random' && active !== 'wrong' && active !== 'starred' && active !== 'slashed') {
+    if (active !== 'seq' && active !== 'random' && active !== 'wrong' && active !== 'liveWrong' && active !== 'starred' && active !== 'slashed') {
       var stored = state.sessions[bankId];
       active = stored && stored.mode === 'random' ? 'random' : 'seq';
     }
     var main = getMainSession(bankId);
-    if (active === 'wrong') {
-      var chapter = main.chapter || 0;
-      var ws = syncSpecialSession(bankId, 'wrong', chapter);
-      state.modes[bankId] = 'wrong';
-      return ws;
-    }
-    if (active === 'starred' || active === 'slashed') {
+    if (active === 'wrong' || active === 'liveWrong' || active === 'starred' || active === 'slashed') {
       var specialChapter = main.chapter || 0;
       var special = syncSpecialSession(bankId, active, specialChapter);
       state.modes[bankId] = active;
@@ -2996,6 +3019,7 @@
 
   function storeSession(bankId, session) {
     if (session.mode === 'wrong') state.wrongSessions[bankId] = session;
+    else if (session.mode === 'liveWrong') state.liveWrongSessions[bankId] = session;
     else if (session.mode === 'starred') state.starSessions[bankId] = session;
     else if (session.mode === 'slashed') state.slashSessions[bankId] = session;
     else state.sessions[bankId] = session;
@@ -3012,6 +3036,7 @@
       if (isSlashed(bankId, q.id)) return false;
       if (mode === 'starred') return isStarred(bankId, q.id);
       if (mode === 'wrong') return (wrongs[bankId] || []).indexOf(q.id) !== -1;
+      if (mode === 'liveWrong') return isLiveWrongQuestion(bankId, q);
       return true;
     });
     var index = current.index;
@@ -3327,13 +3352,13 @@
       var q = bank.questions[current.order[idx]];
       if (q) currentQid = q.id;
     }
-    if (mode === 'wrong') {
+    if (mode === 'wrong' || mode === 'liveWrong') {
       var main = getMainSession(bankId);
       var mainNext = main.chapter === chapter ? main :
         createSession(bankId, main.mode === 'random' ? 'random' : 'seq', chapter, main.answers);
       state.sessions[bankId] = mainNext;
-      state.modes[bankId] = 'wrong';
-      syncSpecialSession(bankId, 'wrong', chapter);
+      state.modes[bankId] = mode;
+      syncSpecialSession(bankId, mode, chapter);
     } else if (mode === 'starred' || mode === 'slashed') {
       var mainSpecial = getMainSession(bankId);
       var mainForSpecial = mainSpecial.chapter === chapter ? mainSpecial :
@@ -3382,10 +3407,8 @@
     var mainMode = main.mode === 'random' ? 'random' : 'seq';
     var nextMain = createSession(bankId, mainMode, chapter, main.answers);
     state.sessions[bankId] = nextMain;
-    if (current.mode === 'wrong') {
-      state.modes[bankId] = 'wrong';
-      syncSpecialSession(bankId, 'wrong', chapter);
-    } else if (current.mode === 'starred' || current.mode === 'slashed') {
+    if (current.mode === 'wrong' || current.mode === 'liveWrong' ||
+        current.mode === 'starred' || current.mode === 'slashed') {
       state.modes[bankId] = current.mode;
       syncSpecialSession(bankId, current.mode, chapter);
     } else {
@@ -3404,11 +3427,19 @@
     var answered = s.order.filter(function (i) {
       return s.answers[bank.questions[i].id] !== undefined;
     }).length;
-    if (answered && !window.confirm('确定重新开始？本章节的作答记录将清空。')) return;
+    var confirmMsg = (s.mode === 'seq' || s.mode === 'random')
+      ? '确定重新开始？本章节的作答记录将清空，实时错题也会同步清空。'
+      : (s.mode === 'liveWrong'
+        ? '确定重新开始本轮实时错题？将重置实时错题的重做记录，本章节原做题进度不变。'
+        : '确定重新开始？将重置当前模式本轮的作答进度。');
+    if (answered && !window.confirm(confirmMsg)) return;
     var chapter = s.chapter || 0;
     if (s.mode === 'wrong') {
       state.wrongSessions[bankId] = createSession(bankId, 'wrong', chapter);
       state.modes[bankId] = 'wrong';
+    } else if (s.mode === 'liveWrong') {
+      state.liveWrongSessions[bankId] = createSession(bankId, 'liveWrong', chapter);
+      state.modes[bankId] = 'liveWrong';
     } else if (s.mode === 'starred' || s.mode === 'slashed') {
       storeSession(bankId, createSession(bankId, s.mode, chapter));
       state.modes[bankId] = s.mode;
@@ -3416,6 +3447,12 @@
       var remaining = {};
       Object.keys(s.answers).forEach(function (qid) { remaining[qid] = s.answers[qid]; });
       s.order.forEach(function (i) { delete remaining[bank.questions[i].id]; });
+      var lw = state.liveWrongSessions[bankId];
+      if (lw && lw.answers) {
+        Object.keys(lw.answers).forEach(function (qid) {
+          if (remaining[qid] === undefined) delete lw.answers[qid];
+        });
+      }
       var mode = s.mode === 'random' ? 'random' : 'seq';
       state.sessions[bankId] = createSession(bankId, mode, chapter, remaining);
       state.modes[bankId] = mode;
@@ -3574,11 +3611,31 @@
           return !isSlashed(bank.id, qid);
         }).length;
         if (s.chapter && wrongTotal) {
-          renderEmpty('本章暂无错题', '当前章节在错题本中还没有题目。', true);
-          els.emptyAction.textContent = '查看全部错题';
+          renderEmpty('本章暂无历史错题', '当前章节在历史错题本中还没有题目。', true);
+          els.emptyAction.textContent = '查看全部历史错题';
           els.emptyAction.onclick = function () { changeChapter(0); };
         } else {
-          renderEmpty('错题本是空的', '在练习中答错的题目会自动收录到这里。', true);
+          renderEmpty('历史错题本是空的', '在顺序或随机练习中答错的题目会自动收录到这里，不会因清空章节进度而消失。', true);
+          els.emptyAction.textContent = '去顺序练习';
+          els.emptyAction.onclick = function () { switchMode('seq'); };
+        }
+      } else if (s.mode === 'liveWrong') {
+        var otherLiveCount = 0;
+        bank.questions.forEach(function (q) {
+          if (s.chapter && Number(q.chapter) === s.chapter) return;
+          if (isSlashed(bank.id, q.id)) return;
+          if (isLiveWrongQuestion(bank.id, q)) otherLiveCount++;
+        });
+        if (s.chapter && otherLiveCount) {
+          renderEmpty('本章暂无实时错题', '当前章节做题进度中没有答错的题目；其他章节还有 ' + otherLiveCount + ' 道实时错题。', true);
+          els.emptyAction.textContent = '查看全部实时错题';
+          els.emptyAction.onclick = function () { changeChapter(0); };
+        } else if (s.chapter) {
+          renderEmpty('本章暂无实时错题', '在本章顺序或随机练习中答错的题会实时出现在这里；清空本章做题进度时也会同步清空。', true);
+          els.emptyAction.textContent = '去本章顺序练习';
+          els.emptyAction.onclick = function () { switchMode('seq'); };
+        } else {
+          renderEmpty('当前没有实时错题', '各章节当前做题进度中没有答错的题目；在顺序或随机练习中答错后会出现在这里，清空章节进度后同步清空。', true);
           els.emptyAction.textContent = '去顺序练习';
           els.emptyAction.onclick = function () { switchMode('seq'); };
         }
@@ -3595,7 +3652,7 @@
           els.emptyAction.textContent = '去顺序练习';
           els.emptyAction.onclick = function () { switchMode('seq'); };
         } else {
-          renderEmpty('斩题库是空的', '刷题时点「斩题」会把题目移到这里，不再出现在顺序、随机、错题和收藏模式中。', true);
+          renderEmpty('斩题库是空的', '刷题时点「斩题」会把题目移到这里，不再出现在顺序、随机、历史错题、实时错题和收藏模式中。', true);
           els.emptyAction.textContent = '去顺序练习';
           els.emptyAction.onclick = function () { switchMode('seq'); };
         }
@@ -3775,8 +3832,10 @@
     if (allDone) {
       var rate = Math.round(correctList.length / total * 100);
       var modeNote = s.mode === 'wrong'
-        ? '；错题进度已保留，点「再来一轮」可重置本轮'
-        : (s.mode === 'starred' || s.mode === 'slashed' ? '；进度独立保存，点「再来一轮」可重置本轮' : '');
+        ? '；历史错题进度已保留，点「再来一轮」可重置本轮'
+        : (s.mode === 'liveWrong'
+          ? '；实时错题随章节做题进度更新，清空章节进度会同步清空'
+          : (s.mode === 'starred' || s.mode === 'slashed' ? '；进度独立保存，点「再来一轮」可重置本轮' : ''));
       els.doneText.textContent = '本轮完成：答对 ' + correctList.length + ' / ' + total + ' 题（' + rate + '%）' + modeNote;
     }
 
