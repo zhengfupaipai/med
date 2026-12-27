@@ -525,11 +525,9 @@
   }
   .modes {
     display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 4px;
-    flex: 1 1 auto;
-    min-width: 0;
-    max-width: 680px;
+    width: min(100%, 480px);
     padding: 4px;
     border: 1px solid var(--glass-border);
     border-radius: 8px;
@@ -554,6 +552,51 @@
   }
   .modes button:hover { background: var(--panel-soft); color: var(--ink); }
   .modes button.active { background: var(--accent); color: #fff; }
+  .modes .mode-caret { font-size: .7em; margin-left: 2px; opacity: .85; }
+
+  .sub-modes {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    max-width: 480px;
+    margin: -6px 0 12px;
+    padding: 4px 6px;
+    border: 1px solid var(--glass-border);
+    border-radius: 8px;
+    background: var(--glass-panel);
+    box-shadow: var(--glass-shadow-soft);
+  }
+  .sub-modes[hidden] { display: none !important; }
+  .sub-modes-label {
+    flex: 0 0 auto;
+    padding: 0 4px;
+    color: var(--muted);
+    font-size: .8rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .sub-modes button {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 32px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted);
+    font-size: .86rem;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .15s, color .15s;
+  }
+  .sub-modes button:hover { background: var(--panel-soft); color: var(--ink); }
+  .sub-modes button.active { background: var(--accent); color: #fff; }
+  @media (max-width: 620px) {
+    .sub-modes { margin: -4px 0 12px; padding: 4px; gap: 4px; }
+    .sub-modes button { min-height: 34px; font-size: .84rem; }
+  }
   .modes button.memorize-toggle.active {
     background: var(--accent-soft);
     color: var(--accent-strong);
@@ -1521,19 +1564,7 @@
     .mobile-dock .pos { font-size: .72rem; }
   }
 
-  @media (max-width: 720px) {
-    .modes { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: none; }
-    .modes #btnMemorize { grid-column: span 2; }
-  }
 
-  @media (max-width: 480px) {
-    .modes { gap: 3px; padding: 3px; }
-    .modes button { font-size: .8rem; }
-  }
-
-  @media (max-width: 350px) {
-    .modes button { font-size: .72rem; }
-  }
 
   .chapter-bar,
   .stat-card,
@@ -1675,8 +1706,7 @@
     <div class="modes" id="modeButtons">
       <button type="button" data-mode="seq" title="顺序练习">顺序</button>
       <button type="button" data-mode="random" title="随机练习">随机</button>
-      <button type="button" data-mode="wrong" title="历史错题：错题本累计收录的错题（自动保留进度）">历史错题</button>
-      <button type="button" data-mode="liveWrong" title="实时错题：本章节当前做题进度中答错的题目，清空章节进度时同步清空">实时错题</button>
+      <button type="button" data-mode="wrong" id="btnWrongGroup" aria-controls="wrongSubMenu" aria-expanded="false" title="错题菜单：展开选择历史错题或实时错题">错题<span class="mode-caret" aria-hidden="true">▾</span></button>
       <button type="button" data-mode="starred" title="收藏（自动保留进度）">收藏</button>
       <button type="button" data-mode="slashed" title="斩题库">斩题</button>
       <button type="button" id="btnMemorize" class="memorize-toggle" aria-pressed="false" title="背题模式">背题</button>
@@ -1690,6 +1720,12 @@
       </svg>
     </button>
   </section>
+
+  <div class="sub-modes" id="wrongSubMenu" role="group" aria-label="错题二级菜单" hidden>
+    <span class="sub-modes-label">错题</span>
+    <button type="button" data-sub-mode="wrong" aria-pressed="false">历史错题</button>
+    <button type="button" data-sub-mode="liveWrong" aria-pressed="false">实时错题</button>
+  </div>
 
   <main class="card glass">
     <div class="empty" id="empty" hidden>
@@ -1893,6 +1929,8 @@
     chapterSelect: document.getElementById('chapterSelect'),
     autoNextToggle: document.getElementById('autoNextToggle'),
     modeButtons: document.getElementById('modeButtons'),
+    btnWrongGroup: document.getElementById('btnWrongGroup'),
+    wrongSubMenu: document.getElementById('wrongSubMenu'),
     statTotal: document.getElementById('statTotal'),
     statAnswered: document.getElementById('statAnswered'),
     statRate: document.getElementById('statRate'),
@@ -1992,6 +2030,7 @@
   if (!state.slashSessions || typeof state.slashSessions !== 'object') state.slashSessions = {};
   if (!state.liveWrongSessions || typeof state.liveWrongSessions !== 'object') state.liveWrongSessions = {};
   if (!state.modes || typeof state.modes !== 'object') state.modes = {};
+  if (state.lastWrongMode !== 'wrong' && state.lastWrongMode !== 'liveWrong') state.lastWrongMode = 'wrong';
   Object.keys(state.sessions).forEach(function (bankId) {
     var saved = state.sessions[bankId];
     if (!saved || typeof saved !== 'object') return;
@@ -3353,6 +3392,7 @@
       if (q) currentQid = q.id;
     }
     if (mode === 'wrong' || mode === 'liveWrong') {
+      state.lastWrongMode = mode;
       var main = getMainSession(bankId);
       var mainNext = main.chapter === chapter ? main :
         createSession(bankId, main.mode === 'random' ? 'random' : 'seq', chapter, main.answers);
@@ -3581,9 +3621,19 @@
     renderBanks();
     renderChapterSelect(bank, s);
 
+    var inWrongGroup = s.mode === 'wrong' || s.mode === 'liveWrong';
     var modeBtns = els.modeButtons.querySelectorAll('[data-mode]');
     for (var m = 0; m < modeBtns.length; m++) {
-      modeBtns[m].classList.toggle('active', modeBtns[m].getAttribute('data-mode') === s.mode);
+      var bm = modeBtns[m].getAttribute('data-mode');
+      modeBtns[m].classList.toggle('active', bm === s.mode || (bm === 'wrong' && inWrongGroup));
+    }
+    els.wrongSubMenu.hidden = !inWrongGroup;
+    els.btnWrongGroup.setAttribute('aria-expanded', inWrongGroup ? 'true' : 'false');
+    var subBtns = els.wrongSubMenu.querySelectorAll('[data-sub-mode]');
+    for (var sm = 0; sm < subBtns.length; sm++) {
+      var isSubActive = subBtns[sm].getAttribute('data-sub-mode') === s.mode;
+      subBtns[sm].classList.toggle('active', isSubActive);
+      subBtns[sm].setAttribute('aria-pressed', isSubActive ? 'true' : 'false');
     }
     els.btnMemorize.classList.toggle('active', memorize);
     els.btnMemorize.setAttribute('aria-pressed', memorize ? 'true' : 'false');
@@ -3869,10 +3919,25 @@
     els.bankTabs.scrollLeft = Math.max(0, Math.min(max, els.bankTabs.scrollLeft + delta));
   }, { passive: false });
 
+  function switchWrongGroup() {
+    var bankId = state.bankId;
+    var active = state.modes[bankId] || 'seq';
+    if (active === 'wrong' || active === 'liveWrong') return;
+    switchMode(state.lastWrongMode === 'liveWrong' ? 'liveWrong' : 'wrong');
+  }
+
   els.modeButtons.addEventListener('click', function (e) {
     var btn = e.target.closest('[data-mode]');
     if (!btn) return;
-    switchMode(btn.getAttribute('data-mode'));
+    var mode = btn.getAttribute('data-mode');
+    if (mode === 'wrong') switchWrongGroup();
+    else switchMode(mode);
+  });
+
+  els.wrongSubMenu.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-sub-mode]');
+    if (!btn) return;
+    switchMode(btn.getAttribute('data-sub-mode'));
   });
 
   els.btnMemorize.addEventListener('click', toggleMemorize);
