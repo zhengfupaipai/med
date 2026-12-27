@@ -799,6 +799,9 @@
   body.image-open { overflow: hidden; }
 
   .options { display: grid; gap: 10px; }
+  .multi-actions { display: flex; margin-top: 12px; }
+  .multi-actions[hidden] { display: none; }
+  .multi-actions .primary { flex: 1; }
   .option {
     display: grid;
     grid-template-columns: 36px minmax(0, 1fr);
@@ -1750,6 +1753,9 @@
       <div class="qtext" id="qText"></div>
       <div class="image-warning" id="qImageWarning" hidden></div>
       <div class="options" id="qOptions"></div>
+      <div class="multi-actions" id="multiActions" hidden>
+        <button type="button" id="btnSubmitMulti" class="primary" disabled>提交答案</button>
+      </div>
       <div class="feedback" id="feedback"></div>
       <div class="nav">
         <button type="button" id="btnPrev" class="ghost">上一题</button>
@@ -1769,7 +1775,7 @@
   </nav>
 
   <footer class="foot">
-    <span>快捷键：A–E / 1–5 选择答案，← → 切换题目</span>
+    <span>快捷键：A–E / 1–5 选择答案（多选题按 Enter 提交），← → 切换题目</span>
     <span>答题记录可导出备份；API Key 仅保存在本浏览器</span>
   </footer>
 </div>
@@ -1951,6 +1957,8 @@
     imageViewerImg: document.getElementById('imageViewerImg'),
     qImageWarning: document.getElementById('qImageWarning'),
     qOptions: document.getElementById('qOptions'),
+    multiActions: document.getElementById('multiActions'),
+    btnSubmitMulti: document.getElementById('btnSubmitMulti'),
     feedback: document.getElementById('feedback'),
     qPos: document.getElementById('qPos'),
     btnPrev: document.getElementById('btnPrev'),
@@ -2530,8 +2538,26 @@
     render();
   }
 
+  function answerKeyList(value) {
+    if (Array.isArray(value)) value = value.join('');
+    var text = String(value == null ? '' : value).toUpperCase();
+    var keys = [];
+    for (var i = 0; i < text.length; i++) {
+      var key = text.charAt(i);
+      if (key < 'A' || key > 'Z' || keys.indexOf(key) !== -1) continue;
+      keys.push(key);
+    }
+    return keys.sort();
+  }
+
+  function isMultipleQuestion(q) {
+    return !!q && (q.type === 'multiple' || q.typeLabel === '多选题');
+  }
+
   function isCorrect(q, key) {
-    return q.answerKeys.indexOf(key) !== -1;
+    var expected = answerKeyList(q.answerKeys || []).join('');
+    var actual = answerKeyList(key).join('');
+    return !!expected && expected === actual;
   }
 
   function addWrong(bankId, qid) {
@@ -2583,8 +2609,8 @@
   }
 
   function recordIsCorrect(q, selected) {
-    var expected = q.answerKeys.slice().sort().join('');
-    var actual = selected.slice().sort().join('');
+    var expected = answerKeyList(q.answerKeys || []).join('');
+    var actual = answerKeyList(selected).join('');
     return !!expected && expected === actual;
   }
 
@@ -2592,8 +2618,7 @@
     var session = state.sessions[bankId];
     var answer = session && session.answers ? session.answers[qid] : undefined;
     if (answer == null || answer === '') return [];
-    if (Array.isArray(answer)) return answer.map(String);
-    return [String(answer)];
+    return answerKeyList(answer);
   }
 
   function localQuestionRecord(bankId, q) {
@@ -2841,7 +2866,7 @@
         selected = filtered;
 
         var local = localQuestionRecord(target.bank.id, target.q);
-        if (selected.length === 1) {
+        if (selected.length && (selected.length === 1 || isMultipleQuestion(target.q))) {
           if (!local.selected.length) {
             plan.newAnswers++;
             plan.answers.push({
@@ -2909,7 +2934,7 @@
     if (plan.skipped) lines.push('跳过：' + plan.skipped + ' 条（题库中无对应题目或内容指纹不唯一）');
     if (plan.duplicate) lines.push('重复记录：' + plan.duplicate + ' 条');
     if (plan.invalid) lines.push('无效选项：' + plan.invalid + ' 个，已忽略');
-    if (plan.unsupported) lines.push('多选题记录：' + plan.unsupported + ' 条，当前版本仅支持单选，未导入答案');
+    if (plan.unsupported) lines.push('超选题型作答记录：' + plan.unsupported + ' 条，未导入答案');
     els.importRecordsSummary.textContent = lines.join('\n');
     els.importRecordsSummary.hidden = false;
 
@@ -2970,7 +2995,7 @@
       }
       var main = getMainSession(item.bankId);
       if (!main.answers) main.answers = {};
-      main.answers[item.qid] = item.selected[0];
+      main.answers[item.qid] = item.selected.join('');
       affected[item.bankId] = true;
     });
     plan.stars.forEach(function (item) {
@@ -2992,6 +3017,7 @@
       affected[item.bankId] = true;
     });
     Object.keys(affected).forEach(function (bankId) {
+      clearBankMultiDrafts(bankId);
       var s = state.sessions[bankId];
       if (s && s.mode !== 'wrong') {
         var next = createSession(bankId, s.mode === 'random' ? 'random' : 'seq', s.chapter, s.answers);
@@ -3126,8 +3152,29 @@
     return { bank: bank, session: s, q: bank.questions[s.order[s.index]] };
   }
 
-  function choose(key) {
-    if (isMemorize()) return;
+  var multiDrafts = {};
+
+  function multiDraftKey(bankId, qid) {
+    return bankId + '|' + qid;
+  }
+
+  function getMultiDraft(bankId, qid) {
+    var draft = multiDrafts[multiDraftKey(bankId, qid)];
+    return Array.isArray(draft) ? draft.slice() : [];
+  }
+
+  function clearMultiDraft(bankId, qid) {
+    delete multiDrafts[multiDraftKey(bankId, qid)];
+  }
+
+  function clearBankMultiDrafts(bankId) {
+    var prefix = bankId + '|';
+    Object.keys(multiDrafts).forEach(function (key) {
+      if (key.indexOf(prefix) === 0) delete multiDrafts[key];
+    });
+  }
+
+  function commitAnswer(key) {
     clearAutoNext();
     var ctx = currentQuestion();
     if (!ctx) return;
@@ -3147,6 +3194,43 @@
         scheduleAutoNext(q);
       }
     }
+  }
+
+  function choose(key) {
+    if (isMemorize()) return;
+    var ctx = currentQuestion();
+    if (!ctx || isMultipleQuestion(ctx.q)) return;
+    commitAnswer(key);
+  }
+
+  function toggleMultiChoice(key) {
+    if (isMemorize()) return;
+    clearAutoNext();
+    var ctx = currentQuestion();
+    if (!ctx) return;
+    var q = ctx.q;
+    var s = ctx.session;
+    if (!isMultipleQuestion(q) || s.answers[q.id] !== undefined) return;
+    var draftId = multiDraftKey(ctx.bank.id, q.id);
+    var draft = (multiDrafts[draftId] || []).slice();
+    var index = draft.indexOf(key);
+    if (index === -1) draft.push(key);
+    else draft.splice(index, 1);
+    draft.sort();
+    if (draft.length) multiDrafts[draftId] = draft;
+    else delete multiDrafts[draftId];
+    render();
+  }
+
+  function submitMultiChoice() {
+    if (isMemorize()) return;
+    var ctx = currentQuestion();
+    if (!ctx || !isMultipleQuestion(ctx.q)) return;
+    if (ctx.session.answers[ctx.q.id] !== undefined) return;
+    var draft = getMultiDraft(ctx.bank.id, ctx.q.id);
+    if (!draft.length) return;
+    clearMultiDraft(ctx.bank.id, ctx.q.id);
+    commitAnswer(draft.join(''));
   }
 
   function restoreScroll(y) {
@@ -3473,6 +3557,7 @@
         ? '确定重新开始本轮实时错题？将重置实时错题的重做记录，本章节原做题进度不变。'
         : '确定重新开始？将重置当前模式本轮的作答进度。');
     if (answered && !window.confirm(confirmMsg)) return;
+    clearBankMultiDrafts(bankId);
     var chapter = s.chapter || 0;
     if (s.mode === 'wrong') {
       state.wrongSessions[bankId] = createSession(bankId, 'wrong', chapter);
@@ -3737,6 +3822,9 @@
     var selected = s.answers[q.id];
     var done = selected !== undefined;
     var correct = done && isCorrect(q, selected);
+    var qMulti = isMultipleQuestion(q);
+    var selectedKeys = done ? answerKeyList(selected) : [];
+    var draft = qMulti && !done ? getMultiDraft(bank.id, q.id) : [];
 
     els.qMeta.innerHTML = '';
     var typeBadge = document.createElement('span');
@@ -3809,18 +3897,34 @@
       btn.appendChild(txtEl);
 
       if (done || memorize) {
-        var isAnswer = isCorrect(q, o.key);
+        var isAnswer = q.answerKeys.indexOf(o.key) !== -1;
         if (isAnswer) btn.classList.add('correct');
-        if (done && o.key === selected) {
+        if (done && selectedKeys.indexOf(o.key) !== -1) {
           btn.classList.add('selected');
           if (!isAnswer) btn.classList.add('wrong');
         }
         btn.disabled = true;
+      } else if (qMulti) {
+        if (draft.indexOf(o.key) !== -1) {
+          btn.classList.add('selected');
+          btn.setAttribute('aria-pressed', 'true');
+        } else {
+          btn.setAttribute('aria-pressed', 'false');
+        }
+        btn.addEventListener('click', function () { toggleMultiChoice(o.key); });
       } else {
         btn.addEventListener('click', function () { choose(o.key); });
       }
       els.qOptions.appendChild(btn);
     });
+
+    els.multiActions.hidden = !(qMulti && !done && !memorize);
+    if (!els.multiActions.hidden) {
+      els.btnSubmitMulti.disabled = !draft.length;
+      els.btnSubmitMulti.textContent = draft.length
+        ? '提交答案（已选 ' + draft.join('、') + '）'
+        : '提交答案';
+    }
 
     els.feedback.className = 'feedback';
     els.feedback.innerHTML = '';
@@ -3829,7 +3933,13 @@
       els.feedback.textContent = '背题模式：正确答案 ' + q.answerKeys.join('、') + '（不计入答题统计）';
     } else if (!done) {
       els.feedback.classList.add('hint');
-      els.feedback.textContent = '请选择一个答案';
+      if (qMulti) {
+        els.feedback.textContent = draft.length
+          ? '已选 ' + draft.join('、') + '，可继续选择后提交'
+          : '多选题：请选择所有正确答案后提交';
+      } else {
+        els.feedback.textContent = '请选择一个答案';
+      }
     } else if (correct) {
       els.feedback.classList.add('ok');
       els.feedback.textContent = '回答正确';
@@ -4017,6 +4127,7 @@
   });
   els.btnRestart.addEventListener('click', restart);
   document.getElementById('doneRestart').addEventListener('click', restart);
+  els.btnSubmitMulti.addEventListener('click', submitMultiChoice);
 
   els.btnRecords.addEventListener('click', openRecords);
   els.recordsClose.addEventListener('click', closeRecords);
@@ -4090,6 +4201,13 @@
     if (e.key === 'ArrowLeft') { e.preventDefault(); move(-1); return; }
     if (e.key === 'ArrowRight') { e.preventDefault(); move(1); return; }
     if (e.key === 'Enter') {
+      if (isMultipleQuestion(q) && s.answers[q.id] === undefined) {
+        if (getMultiDraft(ctx.bank.id, q.id).length) {
+          e.preventDefault();
+          submitMultiChoice();
+        }
+        return;
+      }
       if (isMemorize() || s.answers[q.id] !== undefined) { e.preventDefault(); move(1); }
       return;
     }
@@ -4098,12 +4216,20 @@
     var letter = e.key.toUpperCase();
     if (/^[A-Z]$/.test(letter)) {
       var match = q.options.filter(function (o) { return o.key === letter; })[0];
-      if (match) { e.preventDefault(); choose(match.key); }
+      if (match) {
+        e.preventDefault();
+        if (isMultipleQuestion(q)) toggleMultiChoice(match.key);
+        else choose(match.key);
+      }
       return;
     }
     if (/^[1-9]$/.test(e.key)) {
       var opt = q.options[Number(e.key) - 1];
-      if (opt) { e.preventDefault(); choose(opt.key); }
+      if (opt) {
+        e.preventDefault();
+        if (isMultipleQuestion(q)) toggleMultiChoice(opt.key);
+        else choose(opt.key);
+      }
     }
   });
 
