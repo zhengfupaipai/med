@@ -26,18 +26,5 @@
     "education",
     "medical"
   ],
-  "shortcuts": [
-    {
-      "name": "显微形态学 · 标本识图",
-      "short_name": "标本识图",
-      "url": "./micro.html",
-      "icons": [
-        {
-          "src": "./icons/icon-192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
-    }
-  ]
+  "shortcuts": []
 }

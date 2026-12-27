@@ -391,14 +391,6 @@
     color: #fff;
   }
   .bank-tab.active em { background: rgba(255, 255, 255, .22); color: #fff; }
-  .bank-tab.micro-tab {
-    border-color: var(--accent);
-    background: var(--accent-soft);
-    color: var(--accent-strong);
-  }
-  .bank-tab.micro-tab b { color: var(--accent-strong); }
-  .bank-tab.micro-tab em { background: var(--accent); color: #fff; }
-  .bank-tab.micro-tab:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-strong); }
 
   .chapter-bar {
     display: flex;
@@ -3625,25 +3617,7 @@
   function renderBanks() {
     var scrollLeft = els.bankTabs.scrollLeft;
     els.bankTabs.innerHTML = '';
-    var microBank = BANKS.filter(function (b) { return b.id === 'micro-morphology'; })[0];
-    if (microBank) {
-      var microBtn = document.createElement('button');
-      microBtn.type = 'button';
-      microBtn.className = 'bank-tab micro-tab' + (state.bankId === microBank.id ? ' active' : '');
-      var microName = document.createElement('b');
-      microName.textContent = '标本识图';
-      var microCount = document.createElement('em');
-      microCount.textContent = microBank.questions.length + ' 题';
-      microBtn.appendChild(microName);
-      microBtn.appendChild(microCount);
-      microBtn.title = '显微形态学 · 大体 / 切片标本识图';
-      microBtn.addEventListener('click', function () {
-        window.location.href = './micro.html';
-      });
-      els.bankTabs.appendChild(microBtn);
-    }
     BANKS.forEach(function (bank) {
-      if (bank.id === 'micro-morphology') return;
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'bank-tab' + (bank.id === state.bankId ? ' active' : '');
