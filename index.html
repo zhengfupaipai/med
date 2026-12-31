@@ -1915,6 +1915,7 @@
     return {
       id: String(b.id),
       name: b.name || String(b.id),
+      appendFrom: b.appendFrom,
       chapters: Array.isArray(b.chapters) ? b.chapters : null,
       questions: Array.isArray(b.questions) ? b.questions : []
     };
@@ -2374,6 +2375,7 @@
     return {
       mode: mode || 'seq',
       chapter: chapter,
+      bankSize: bank.questions.length,
       order: order,
       index: 0,
       answers: answers && typeof answers === 'object' ? answers : {}
@@ -2468,6 +2470,18 @@
       (wrong && typeof wrong.chapter === 'number' ? wrong.chapter : 0);
     if (s && s.mode !== 'wrong' && sessionValid(s, bankId)) {
       s.chapter = Number(s.chapter) || 0;
+      // 仅对声明了尾部追加的题库更新旧题序，保持原题位置、随机顺序和作答记录。
+      var bank = getBank(bankId);
+      if (bank.appendFrom != null && s.bankSize !== bank.questions.length) {
+        var start = s.bankSize == null ? bank.appendFrom : s.bankSize;
+        var present = new Set(s.order);
+        var fresh = createSession(bankId, s.mode, s.chapter);
+        fresh.order.forEach(function (i) {
+          if (i >= start && !present.has(i)) s.order.push(i);
+        });
+        s.bankSize = bank.questions.length;
+        save();
+      }
       state.sessions[bankId] = s;
       return s;
     }
