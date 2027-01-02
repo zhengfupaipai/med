@@ -19,7 +19,7 @@ from pathlib import Path
 BASE = Path(__file__).resolve().parent
 DATA_JS = BASE / "data.js"
 SHUATI_HTML = BASE / "shuati" / "index.html"
-OLD_SUBJECT_ID = "embedded-pharmacology-by-chapter"
+OLD_SUBJECT_IDS = ["embedded-pharmacology-by-chapter", "embedded-pharmacology-2"]
 NEW_BANK_ID = "pharmacology-by-chapter"
 
 
@@ -45,10 +45,10 @@ def normalize_text(text):
     return str(text or "").replace("\ufeff", "").replace("\r\n", "\n").replace("\r", "\n").replace("：", ":")
 
 
-def parse_old_bank(html_path):
+def parse_old_bank(html_path, subject_id):
     html = Path(html_path).read_text(encoding="utf-8")
     marker = re.search(
-        r'<script[^>]*data-subject-id="' + re.escape(OLD_SUBJECT_ID) + r'"[^>]*>',
+        r'<script[^>]*data-subject-id="' + re.escape(subject_id) + r'"[^>]*>',
         html,
     )
     if not marker:
@@ -183,26 +183,45 @@ def main():
     parser.add_argument("--html", default=str(SHUATI_HTML), help="old shuati HTML containing embedded bank")
     args = parser.parse_args()
 
-    old_questions = parse_old_bank(args.html)
+    progress_data = json.loads(Path(args.progress).read_text(encoding="utf-8"))
+    subject_id = None
+    subject = None
+    if isinstance(progress_data, dict):
+        for sid in OLD_SUBJECT_IDS:
+            if isinstance(progress_data.get(sid), dict):
+                subject_id = sid
+                subject = progress_data[sid]
+                break
+    if subject is None and isinstance(progress_data, dict) and isinstance(progress_data.get("questions"), dict):
+        subject_id = OLD_SUBJECT_IDS[0]
+        subject = progress_data
+    if subject is None:
+        raise SystemExit("no pharmacology subject progress found (expected %s)" % " or ".join(OLD_SUBJECT_IDS))
+
+    old_questions = parse_old_bank(args.html, subject_id)
     new_bank = load_new_bank()
     new_questions = new_bank["questions"]
-    if len(old_questions) != len(new_questions):
-        raise SystemExit("question count mismatch: old=%d new=%d" % (len(old_questions), len(new_questions)))
+
+    new_by_stem = {}
+    for new_q in new_questions:
+        key = norm_question(new_q["question"])
+        new_by_stem.setdefault(key, []).append(new_q)
 
     old_to_new = {}
-    for old_q, new_q in zip(old_questions, new_questions):
-        if norm_question(old_q["question"]) != norm_question(new_q["question"]):
-            raise SystemExit("question text mismatch at old id %s" % old_q["id"])
-        old_to_new[old_q["id"]] = new_q
+    used = set()
+    for old_q in old_questions:
+        cands = [q for q in new_by_stem.get(norm_question(old_q["question"]), []) if q["id"] not in used]
+        if not cands:
+            cands = new_by_stem.get(norm_question(old_q["question"]), [])
+        if not cands:
+            continue
+        old_opts = sorted(norm_question(o["text"]) for o in old_q["options"])
+        matching = [q for q in cands if sorted(norm_question(o["text"]) for o in q["options"]) == old_opts]
+        chosen = (matching or cands)[0]
+        old_to_new[old_q["id"]] = chosen
+        used.add(chosen["id"])
 
-    progress_data = json.loads(Path(args.progress).read_text(encoding="utf-8"))
-    subject = progress_data.get(OLD_SUBJECT_ID) if isinstance(progress_data, dict) else None
-    if subject is None:
-        if isinstance(progress_data, dict) and isinstance(progress_data.get("questions"), dict):
-            subject = progress_data
-        else:
-            raise SystemExit("subject %s not found in progress file" % OLD_SUBJECT_ID)
-
+    old_q_by_id = {q["id"]: q for q in old_questions}
     old_records = subject.get("questions") or {}
     records = {}
     for old_id, old in old_records.items():
@@ -210,18 +229,27 @@ def main():
             continue
         if not isinstance(old, dict):
             continue
-        selected = old.get("selected") or []
-        if isinstance(selected, str):
-            selected = re.findall(r"[A-E]", selected.upper())
-        selected = [str(x).upper() for x in selected if str(x).upper() in "ABCDE"]
+        old_selected = old.get("selected") or []
+        if isinstance(old_selected, str):
+            old_selected = re.findall(r"[A-E]", old_selected.upper())
+        old_selected = [str(x).upper() for x in old_selected if str(x).upper() in "ABCDE"]
+        q = old_to_new[old_id]
+        old_opt_map = {o["key"]: norm_question(o["text"]) for o in old_q_by_id[old_id]["options"]}
+        new_opt_map = {norm_question(o["text"]): o["key"] for o in q["options"]}
+        selected = []
+        for key in old_selected:
+            text = old_opt_map.get(key)
+            new_key = new_opt_map.get(text, key)
+            if new_key in {o["key"] for o in q["options"]} and new_key not in selected:
+                selected.append(new_key)
         answered = bool(old.get("answered"))
-        correct = bool(old.get("correct")) if answered else False
+        expected = "".join(q["answerKeys"])
+        correct = "".join(sorted(selected)) == "".join(sorted(q["answerKeys"])) if selected else False
         wrong = answered and not correct
         starred = bool(old.get("starred"))
         slashed = bool(old.get("slashed"))
         if not (selected or wrong or starred or slashed):
             continue
-        q = old_to_new[old_id]
         records[q["id"]] = {
             "selected": selected,
             "correct": correct,
