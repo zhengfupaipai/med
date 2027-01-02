@@ -1466,6 +1466,7 @@ xm-select[size='mini'] .item--divided {
           <button class="secondary-button" id="resetProgressButton" type="button">清空当前进度</button>
           <button class="secondary-button" id="resetChapterProgressButton" type="button">清空当前章节</button>
           <button class="secondary-button" id="exportModifiedButton" type="button">导出修改网页</button>
+          <button class="secondary-button" id="exportOldRecordsButton" type="button">导出做题记录</button>
           <button class="secondary-button" id="loadDefaultButton" type="button">恢复内置学科</button>
           <button class="secondary-button" id="deleteSubjectButton" type="button">删除当前学科</button>
         </div>
@@ -48152,6 +48153,7 @@ const els = {
   resetProgressButton: document.querySelector("#resetProgressButton"),
   resetChapterProgressButton: document.querySelector("#resetChapterProgressButton"),
   exportModifiedButton: document.querySelector("#exportModifiedButton"),
+  exportOldRecordsButton: document.querySelector("#exportOldRecordsButton"),
   loadDefaultButton: document.querySelector("#loadDefaultButton"),
   deleteSubjectButton: document.querySelector("#deleteSubjectButton"),
   parseHint: document.querySelector("#parseHint"),
@@ -49620,6 +49622,20 @@ function bindEvents() {
   });
   els.resetChapterProgressButton.addEventListener("click", resetCurrentChapterProgress);
   els.exportModifiedButton.addEventListener("click", exportModifiedHtml);
+  els.exportOldRecordsButton.addEventListener("click", () => {
+    const raw = localStorage.getItem("offlineQuiz.progress.v2") || "{}";
+    const blob = new Blob([raw], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    const stamp = new Date().toISOString().slice(0, 10);
+    link.href = url;
+    link.download = `旧版做题记录-${stamp}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    els.parseHint.textContent = "已导出旧版做题记录，可交给转换工具处理。";
+  });
   els.loadDefaultButton.addEventListener("click", () => {
     installEmbeddedSubjects(true);
     if (!state.currentSubjectId || !state.subjects[state.currentSubjectId]) {
